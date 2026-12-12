@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Event } from '../../../src/domain/event.js'
+import { InvalidEventDetails } from '../../../src/domain/errors.js'
 import { FIXED_NOW, buildEventDetails } from '../../support/builders.js'
 
 describe('Event.create', () => {
@@ -24,5 +25,15 @@ describe('Event.create', () => {
     const event = Event.create(details, FIXED_NOW)
 
     expect(event.code).toBe('CONC-2027-01')
+  })
+
+  it.each([
+    ['code', { code: '   ' }],
+    ['name', { name: '' }],
+    ['venue', { venue: '   ' }],
+  ])('rejects a blank %s', (_field, override) => {
+    const details = buildEventDetails(override)
+
+    expect(() => Event.create(details, FIXED_NOW)).toThrow(InvalidEventDetails)
   })
 })
