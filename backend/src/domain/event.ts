@@ -68,6 +68,19 @@ export class Event {
     )
   }
 
+  static fromPersistence(record: EventDetails & { id: number }): Event {
+    return new Event(
+      record.id,
+      record.code,
+      record.name,
+      record.venue,
+      record.category,
+      record.startsAt,
+      record.ticketPricePaise,
+      record.seatsAvailable,
+    )
+  }
+
   hasStarted(now: Date): boolean {
     return this.startsAt.getTime() <= now.getTime()
   }
