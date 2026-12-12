@@ -67,4 +67,8 @@ export class Event {
       details.seatsAvailable,
     )
   }
+
+  hasStarted(now: Date): boolean {
+    return this.startsAt.getTime() <= now.getTime()
+  }
 }
