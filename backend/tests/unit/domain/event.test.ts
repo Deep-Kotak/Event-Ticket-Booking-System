@@ -84,3 +84,16 @@ describe('Event.hasStarted', () => {
     expect(event.hasStarted(now)).toBe(expected)
   })
 })
+
+describe('Event.fromPersistence', () => {
+  it('loads a past event without the date check and keeps the id', () => {
+    const details = buildEventDetails({
+      startsAt: new Date(FIXED_NOW.getTime() - 1000),
+    })
+
+    const event = Event.fromPersistence({ ...details, id: 42 })
+
+    expect(event.id).toBe(42)
+    expect(event.startsAt).toBe(details.startsAt)
+  })
+})
