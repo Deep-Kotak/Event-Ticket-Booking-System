@@ -17,4 +17,12 @@ describe('Event.create', () => {
     expect(event.ticketPricePaise).toBe(details.ticketPricePaise)
     expect(event.seatsAvailable).toBe(details.seatsAvailable)
   })
+
+  it('trims and uppercases the event code', () => {
+    const details = buildEventDetails({ code: '  conc-2027-01  ' })
+
+    const event = Event.create(details, FIXED_NOW)
+
+    expect(event.code).toBe('CONC-2027-01')
+  })
 })
