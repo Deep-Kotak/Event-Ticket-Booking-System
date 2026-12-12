@@ -2,6 +2,13 @@ import { InvalidEventDetails } from './errors.js'
 
 export type Category = 'CONCERT' | 'CONFERENCE' | 'SPORTS' | 'THEATRE'
 
+const CATEGORIES: readonly Category[] = [
+  'CONCERT',
+  'CONFERENCE',
+  'SPORTS',
+  'THEATRE',
+]
+
 export type EventDetails = {
   code: string
   name: string
@@ -32,6 +39,9 @@ export class Event {
       throw new InvalidEventDetails(
         'Event code, name and venue must not be blank',
       )
+    }
+    if (!CATEGORIES.includes(details.category)) {
+      throw new InvalidEventDetails('Event category is not recognised')
     }
     return new Event(
       null,
