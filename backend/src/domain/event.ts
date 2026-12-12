@@ -84,4 +84,17 @@ export class Event {
   hasStarted(now: Date): boolean {
     return this.startsAt.getTime() <= now.getTime()
   }
+
+  update(details: EventDetails, now: Date): Event {
+    return new Event(
+      this.id,
+      details.code,
+      details.name,
+      details.venue,
+      details.category,
+      details.startsAt,
+      details.ticketPricePaise,
+      details.seatsAvailable,
+    )
+  }
 }
