@@ -22,3 +22,9 @@ export class EventAlreadyStarted extends DomainError {
     super('EVENT_ALREADY_STARTED', message)
   }
 }
+
+export class InvalidSeatCount extends DomainError {
+  constructor(message: string) {
+    super('INVALID_SEAT_COUNT', message)
+  }
+}

@@ -1,4 +1,8 @@
-import { EventAlreadyStarted, InvalidEventDetails } from './errors.js'
+import {
+  EventAlreadyStarted,
+  InvalidEventDetails,
+  InvalidSeatCount,
+} from './errors.js'
 
 export type Category = 'CONCERT' | 'CONFERENCE' | 'SPORTS' | 'THEATRE'
 
@@ -82,6 +86,11 @@ export class Event {
   }
 
   addSeats(seats: number, now: Date): Event {
+    if (!Number.isInteger(seats) || seats <= 0) {
+      throw new InvalidSeatCount(
+        'Seats to add must be a whole number greater than zero',
+      )
+    }
     return new Event(
       this.id,
       this.code,
