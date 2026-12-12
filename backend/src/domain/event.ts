@@ -86,6 +86,11 @@ export class Event {
   }
 
   addSeats(seats: number, now: Date): Event {
+    if (this.hasStarted(now)) {
+      throw new EventAlreadyStarted(
+        'Cannot add seats to an event that has already started',
+      )
+    }
     if (!Number.isInteger(seats) || seats <= 0) {
       throw new InvalidSeatCount(
         'Seats to add must be a whole number greater than zero',
