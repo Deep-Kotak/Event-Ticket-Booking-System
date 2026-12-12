@@ -23,9 +23,10 @@ export class Event {
   ) {}
 
   static create(details: EventDetails, now: Date): Event {
+    const code = details.code.trim().toUpperCase()
     return new Event(
       null,
-      details.code,
+      code,
       details.name,
       details.venue,
       details.category,
