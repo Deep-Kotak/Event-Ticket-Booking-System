@@ -43,6 +43,11 @@ export class Event {
     if (!CATEGORIES.includes(details.category)) {
       throw new InvalidEventDetails('Event category is not recognised')
     }
+    if (!Number.isInteger(details.ticketPricePaise) || details.ticketPricePaise < 0) {
+      throw new InvalidEventDetails(
+        'Ticket price must be a whole number of paise that is zero or more',
+      )
+    }
     return new Event(
       null,
       code,
