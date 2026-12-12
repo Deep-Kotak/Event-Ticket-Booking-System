@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.test
+backend/generated/
+*.log
+.DS_Store
