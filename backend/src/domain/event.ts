@@ -48,6 +48,11 @@ export class Event {
         'Ticket price must be a whole number of paise that is zero or more',
       )
     }
+    if (!Number.isInteger(details.seatsAvailable) || details.seatsAvailable < 0) {
+      throw new InvalidEventDetails(
+        'Seats available must be a whole number that is zero or more',
+      )
+    }
     return new Event(
       null,
       code,
