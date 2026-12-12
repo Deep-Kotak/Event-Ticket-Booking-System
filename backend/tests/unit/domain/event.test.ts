@@ -159,4 +159,11 @@ describe('Event.addSeats', () => {
       expect(() => event.addSeats(seats, FIXED_NOW)).toThrow(InvalidSeatCount)
     },
   )
+
+  it('rejects adding seats to an event that has already started', () => {
+    const event = Event.fromPersistence({ ...buildEventDetails(), id: 3 })
+    const afterStart = new Date(event.startsAt.getTime() + 1000)
+
+    expect(() => event.addSeats(10, afterStart)).toThrow(EventAlreadyStarted)
+  })
 })
