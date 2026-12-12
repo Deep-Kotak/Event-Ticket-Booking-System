@@ -32,39 +32,16 @@ export class Event {
   ) {}
 
   static create(details: EventDetails, now: Date): Event {
-    const code = details.code.trim().toUpperCase()
-    const name = details.name.trim()
-    const venue = details.venue.trim()
-    if (!code || !name || !venue) {
-      throw new InvalidEventDetails(
-        'Event code, name and venue must not be blank',
-      )
-    }
-    if (!CATEGORIES.includes(details.category)) {
-      throw new InvalidEventDetails('Event category is not recognised')
-    }
-    if (!Number.isInteger(details.ticketPricePaise) || details.ticketPricePaise < 0) {
-      throw new InvalidEventDetails(
-        'Ticket price must be a whole number of paise that is zero or more',
-      )
-    }
-    if (!Number.isInteger(details.seatsAvailable) || details.seatsAvailable < 0) {
-      throw new InvalidEventDetails(
-        'Seats available must be a whole number that is zero or more',
-      )
-    }
-    if (details.startsAt.getTime() <= now.getTime()) {
-      throw new InvalidEventDetails('Event start time must be in the future')
-    }
+    const valid = Event.validate(details, now)
     return new Event(
       null,
-      code,
-      name,
-      venue,
-      details.category,
-      details.startsAt,
-      details.ticketPricePaise,
-      details.seatsAvailable,
+      valid.code,
+      valid.name,
+      valid.venue,
+      valid.category,
+      valid.startsAt,
+      valid.ticketPricePaise,
+      valid.seatsAvailable,
     )
   }
 
@@ -96,5 +73,41 @@ export class Event {
       details.ticketPricePaise,
       details.seatsAvailable,
     )
+  }
+
+  // Validates and normalizes event details, returning a copy with the code
+  // uppercased and the text fields trimmed. Shared by create and update.
+  private static validate(details: EventDetails, now: Date): EventDetails {
+    const code = details.code.trim().toUpperCase()
+    const name = details.name.trim()
+    const venue = details.venue.trim()
+    if (!code || !name || !venue) {
+      throw new InvalidEventDetails(
+        'Event code, name and venue must not be blank',
+      )
+    }
+    if (!CATEGORIES.includes(details.category)) {
+      throw new InvalidEventDetails('Event category is not recognised')
+    }
+    if (
+      !Number.isInteger(details.ticketPricePaise) ||
+      details.ticketPricePaise < 0
+    ) {
+      throw new InvalidEventDetails(
+        'Ticket price must be a whole number of paise that is zero or more',
+      )
+    }
+    if (
+      !Number.isInteger(details.seatsAvailable) ||
+      details.seatsAvailable < 0
+    ) {
+      throw new InvalidEventDetails(
+        'Seats available must be a whole number that is zero or more',
+      )
+    }
+    if (details.startsAt.getTime() <= now.getTime()) {
+      throw new InvalidEventDetails('Event start time must be in the future')
+    }
+    return { ...details, code, name, venue }
   }
 }
