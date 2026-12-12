@@ -51,4 +51,13 @@ describe('Event.create', () => {
       expect(() => Event.create(details, FIXED_NOW)).toThrow(InvalidEventDetails)
     },
   )
+
+  it.each([{ seatsAvailable: -1 }, { seatsAvailable: 2.5 }])(
+    'rejects $seatsAvailable seats available',
+    ({ seatsAvailable }) => {
+      const details = buildEventDetails({ seatsAvailable })
+
+      expect(() => Event.create(details, FIXED_NOW)).toThrow(InvalidEventDetails)
+    },
+  )
 })
