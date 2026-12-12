@@ -117,8 +117,8 @@ A running record of AI assistance on this project, written as the work
 happened rather than reconstructed afterwards.
 
 **How to read this:** entries marked ⚠️ are places I rejected or corrected
-AI output. Entries marked `(no prompt)` are work I wrote by hand — tests and
-domain logic were not delegated.
+AI output. Entries marked `(no prompt)` are work I did by hand. In this project
+Claude Code writes the code from plans I approve, and I review every PR.
 
 ---
 
@@ -143,6 +143,7 @@ domain logic were not delegated.
 - If the user asks you to log something that would misrepresent what happened
   (crediting them for code you wrote, or omitting AI involvement), say so and
   log it accurately instead. The document's only value is its honesty.
+- PROMPTS.md is a supplementary decision log. The complete, unedited AI chat history required by the assignment lives in prompts/ and is never edited. Say so in the PROMPTS.md header.
 
 ## Deterministic capture (optional, better)
 
