@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { Event, type Category } from '../../../src/domain/event.js'
-import { InvalidEventDetails } from '../../../src/domain/errors.js'
+import {
+  EventAlreadyStarted,
+  InvalidEventDetails,
+} from '../../../src/domain/errors.js'
 import { FIXED_NOW, buildEventDetails } from '../../support/builders.js'
 
 describe('Event.create', () => {
@@ -118,6 +121,18 @@ describe('Event.update', () => {
 
     expect(() => event.update(pastDetails, FIXED_NOW)).toThrow(
       InvalidEventDetails,
+    )
+  })
+
+  it('rejects an update to an event that has already started', () => {
+    const event = Event.fromPersistence({ ...buildEventDetails(), id: 7 })
+    const afterStart = new Date(event.startsAt.getTime() + 1000)
+    const laterDetails = buildEventDetails({
+      startsAt: new Date(afterStart.getTime() + 1000),
+    })
+
+    expect(() => event.update(laterDetails, afterStart)).toThrow(
+      EventAlreadyStarted,
     )
   })
 })
