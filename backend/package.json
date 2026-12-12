@@ -11,5 +11,9 @@
     "test:db": "npm run db:migrate:test && vitest run --project db",
     "test": "npm run test:unit && npm run test:db",
     "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
   }
 }
