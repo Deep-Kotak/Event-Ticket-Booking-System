@@ -60,4 +60,13 @@ describe('Event.create', () => {
       expect(() => Event.create(details, FIXED_NOW)).toThrow(InvalidEventDetails)
     },
   )
+
+  it.each([
+    { label: 'equal to now', startsAt: FIXED_NOW },
+    { label: 'in the past', startsAt: new Date(FIXED_NOW.getTime() - 1000) },
+  ])('rejects a start time $label', ({ startsAt }) => {
+    const details = buildEventDetails({ startsAt })
+
+    expect(() => Event.create(details, FIXED_NOW)).toThrow(InvalidEventDetails)
+  })
 })
