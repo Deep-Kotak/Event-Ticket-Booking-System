@@ -14,4 +14,24 @@ Always follow the working agreement in @primary_rules.md.
 If a request conflicts with these documents, stop and ask. Never change an approved decision on your own.
 
 ## Commands
-(filled in during Module 0)
+
+Each app is independent; run its commands from inside `backend/` or `frontend/`
+after `npm install`. The backend needs `.env` (dev) and `.env.test` (test),
+copied from the committed `*.example` files. Prisma 7 does not load `.env`
+automatically.
+
+### Backend (`backend/`)
+- `npm run typecheck` — type-check with `tsc`, no emit
+- `npm run prisma:generate` — generate the Prisma client into `generated/`
+- `npm run db:migrate:test` — apply migrations to the test database (loads `.env.test`)
+- `npm run test:unit` — fast unit tests, no database
+- `npm run test:db` — migrate the test database, then run integration and API tests
+- `npm test` — unit tests, then database tests
+- `npm run test:coverage` — all tests with v8 coverage
+
+### Frontend (`frontend/`)
+- `npm run dev` — start the Vite dev server (proxies `/api` to the backend on port 3000)
+- `npm run build` — type-check and build for production
+- `npm run preview` — preview the production build
+- `npm test` — run tests once in the jsdom environment
+- `npm run test:coverage` — tests with v8 coverage
