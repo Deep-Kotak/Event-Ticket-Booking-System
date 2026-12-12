@@ -3,6 +3,7 @@ import { Event, type Category } from '../../../src/domain/event.js'
 import {
   EventAlreadyStarted,
   InvalidEventDetails,
+  InvalidSeatCount,
 } from '../../../src/domain/errors.js'
 import { FIXED_NOW, buildEventDetails } from '../../support/builders.js'
 
@@ -149,4 +150,13 @@ describe('Event.addSeats', () => {
     expect(updated.seatsAvailable).toBe(150)
     expect(event.seatsAvailable).toBe(100)
   })
+
+  it.each([{ seats: 0 }, { seats: -5 }, { seats: 1.5 }])(
+    'rejects adding $seats seats',
+    ({ seats }) => {
+      const event = Event.fromPersistence({ ...buildEventDetails(), id: 3 })
+
+      expect(() => event.addSeats(seats, FIXED_NOW)).toThrow(InvalidSeatCount)
+    },
+  )
 })
