@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Event } from '../../../src/domain/event.js'
+import { Event, type Category } from '../../../src/domain/event.js'
 import { InvalidEventDetails } from '../../../src/domain/errors.js'
 import { FIXED_NOW, buildEventDetails } from '../../support/builders.js'
 
@@ -33,6 +33,12 @@ describe('Event.create', () => {
     ['venue', { venue: '   ' }],
   ])('rejects a blank %s', (_field, override) => {
     const details = buildEventDetails(override)
+
+    expect(() => Event.create(details, FIXED_NOW)).toThrow(InvalidEventDetails)
+  })
+
+  it('rejects an unknown category', () => {
+    const details = buildEventDetails({ category: 'FESTIVAL' as Category })
 
     expect(() => Event.create(details, FIXED_NOW)).toThrow(InvalidEventDetails)
   })
