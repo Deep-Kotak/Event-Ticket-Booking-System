@@ -1,3 +1,5 @@
+import { InvalidEventDetails } from './errors.js'
+
 export type Category = 'CONCERT' | 'CONFERENCE' | 'SPORTS' | 'THEATRE'
 
 export type EventDetails = {
@@ -24,11 +26,18 @@ export class Event {
 
   static create(details: EventDetails, now: Date): Event {
     const code = details.code.trim().toUpperCase()
+    const name = details.name.trim()
+    const venue = details.venue.trim()
+    if (!code || !name || !venue) {
+      throw new InvalidEventDetails(
+        'Event code, name and venue must not be blank',
+      )
+    }
     return new Event(
       null,
       code,
-      details.name,
-      details.venue,
+      name,
+      venue,
       details.category,
       details.startsAt,
       details.ticketPricePaise,
