@@ -97,3 +97,16 @@ describe('Event.fromPersistence', () => {
     expect(event.startsAt).toBe(details.startsAt)
   })
 })
+
+describe('Event.update', () => {
+  it('replaces the details of an upcoming event and keeps the id', () => {
+    const event = Event.fromPersistence({ ...buildEventDetails(), id: 7 })
+    const newDetails = buildEventDetails({ name: 'Renamed', seatsAvailable: 250 })
+
+    const updated = event.update(newDetails, FIXED_NOW)
+
+    expect(updated.id).toBe(7)
+    expect(updated.name).toBe('Renamed')
+    expect(updated.seatsAvailable).toBe(250)
+  })
+})
