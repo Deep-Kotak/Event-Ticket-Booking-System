@@ -70,3 +70,17 @@ describe('Event.create', () => {
     expect(() => Event.create(details, FIXED_NOW)).toThrow(InvalidEventDetails)
   })
 })
+
+describe('Event.hasStarted', () => {
+  const event = Event.create(buildEventDetails(), FIXED_NOW)
+
+  it.each([
+    { label: 'before the start time', offsetMs: -1, expected: false },
+    { label: 'at the start time', offsetMs: 0, expected: true },
+    { label: 'after the start time', offsetMs: 1, expected: true },
+  ])('is $expected $label', ({ offsetMs, expected }) => {
+    const now = new Date(event.startsAt.getTime() + offsetMs)
+
+    expect(event.hasStarted(now)).toBe(expected)
+  })
+})
