@@ -1,4 +1,4 @@
-import { InvalidEventDetails } from './errors.js'
+import { EventAlreadyStarted, InvalidEventDetails } from './errors.js'
 
 export type Category = 'CONCERT' | 'CONFERENCE' | 'SPORTS' | 'THEATRE'
 
@@ -63,6 +63,11 @@ export class Event {
   }
 
   update(details: EventDetails, now: Date): Event {
+    if (this.hasStarted(now)) {
+      throw new EventAlreadyStarted(
+        'Cannot update an event that has already started',
+      )
+    }
     const valid = Event.validate(details, now)
     return new Event(
       this.id,

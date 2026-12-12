@@ -16,3 +16,9 @@ export class InvalidEventDetails extends DomainError {
     super('INVALID_EVENT_DETAILS', message)
   }
 }
+
+export class EventAlreadyStarted extends DomainError {
+  constructor(message: string) {
+    super('EVENT_ALREADY_STARTED', message)
+  }
+}
