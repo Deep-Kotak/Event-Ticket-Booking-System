@@ -136,3 +136,17 @@ describe('Event.update', () => {
     )
   })
 })
+
+describe('Event.addSeats', () => {
+  it('increases seats of an upcoming event and leaves the original unchanged', () => {
+    const event = Event.fromPersistence({
+      ...buildEventDetails({ seatsAvailable: 100 }),
+      id: 3,
+    })
+
+    const updated = event.addSeats(50, FIXED_NOW)
+
+    expect(updated.seatsAvailable).toBe(150)
+    expect(event.seatsAvailable).toBe(100)
+  })
+})
