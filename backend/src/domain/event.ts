@@ -81,6 +81,19 @@ export class Event {
     )
   }
 
+  addSeats(seats: number, now: Date): Event {
+    return new Event(
+      this.id,
+      this.code,
+      this.name,
+      this.venue,
+      this.category,
+      this.startsAt,
+      this.ticketPricePaise,
+      this.seatsAvailable + seats,
+    )
+  }
+
   // Validates and normalizes event details, returning a copy with the code
   // uppercased and the text fields trimmed. Shared by create and update.
   private static validate(details: EventDetails, now: Date): EventDetails {
