@@ -75,3 +75,40 @@ The reset-database test was committed red (missing helper confirmed by a run)
 before the helper existed; the pure `assertIsConfiguredTestDatabase` guard and
 `resetDatabase` were then written to pass. Red, green and the skipped refactor
 were separate steps, each run before being reported.
+
+---
+
+## Module 1: Event entity
+
+### P1 — Module 1 brief
+> Module 1: Event Entity (Slice 1, domain only). Follow CLAUDE.md, primary_rules.md, both project skills and docs/adr/002, 003, 005. Work only on this module.
+
+(The full brief — scope, the exact design for `errors.ts` and `event.ts`, the 15
+numbered test behaviors and the TDD/commit rules — is preserved unedited in
+`prompts/`.)
+
+**Response:** Ran the pre-check (typecheck, test:unit, test:db all pass) on a
+fresh `feature/event-entity` branch off the merged main, then drove all 15
+behaviors test-first. Added `errors.ts` (DomainError plus InvalidEventDetails,
+EventAlreadyStarted, InvalidSeatCount) and `event.ts` (an immutable Event with
+create, fromPersistence, hasStarted, update and addSeats, sharing a private
+`validate` helper) plus the test builders. Each behavior is a red commit (run,
+confirmed failing for the expected reason) followed by a green commit (minimum
+code, test:unit green).
+**My action:** Accepted. 24 domain unit tests pass; `src/domain` is 100%
+covered.
+
+### (no prompt) — a test passed at red for the wrong reason, then strengthened
+The "update rejects a started event" test (behavior 12) passed the moment it was
+written — but not legitimately: EventAlreadyStarted was not yet exported, so
+`toThrow(undefined)` only checked that *something* threw, and the default update
+details were in the past relative to the post-start `now`, so `validate` threw
+InvalidEventDetails. Rather than record a false early pass, I rewrote the test to
+pass otherwise-valid future details so the started-guard is the only possible
+cause of a throw, re-ran to confirm a real red, then implemented the guard. No
+behavior passed legitimately at red.
+
+### (no prompt) — refactor: shared validation extracted
+Once update needed create's checks, a separate behavior-preserving refactor
+commit moved the normalization and validation into a private static `validate`
+used by both create and update (all tests still green).
