@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest'
+import { Event } from '../../../src/domain/event.js'
+import { FIXED_NOW, buildEventDetails } from '../../support/builders.js'
+
+describe('Event.create', () => {
+  it('creates an event from valid details', () => {
+    const details = buildEventDetails()
+
+    const event = Event.create(details, FIXED_NOW)
+
+    expect(event.id).toBeNull()
+    expect(event.code).toBe(details.code)
+    expect(event.name).toBe(details.name)
+    expect(event.venue).toBe(details.venue)
+    expect(event.category).toBe(details.category)
+    expect(event.startsAt).toBe(details.startsAt)
+    expect(event.ticketPricePaise).toBe(details.ticketPricePaise)
+    expect(event.seatsAvailable).toBe(details.seatsAvailable)
+  })
+})
