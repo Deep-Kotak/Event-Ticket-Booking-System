@@ -109,4 +109,15 @@ describe('Event.update', () => {
     expect(updated.name).toBe('Renamed')
     expect(updated.seatsAvailable).toBe(250)
   })
+
+  it('rejects an update that moves the start time to the past', () => {
+    const event = Event.fromPersistence({ ...buildEventDetails(), id: 7 })
+    const pastDetails = buildEventDetails({
+      startsAt: new Date(FIXED_NOW.getTime() - 1000),
+    })
+
+    expect(() => event.update(pastDetails, FIXED_NOW)).toThrow(
+      InvalidEventDetails,
+    )
+  })
 })
