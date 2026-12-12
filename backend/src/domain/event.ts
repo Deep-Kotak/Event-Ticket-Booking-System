@@ -53,6 +53,9 @@ export class Event {
         'Seats available must be a whole number that is zero or more',
       )
     }
+    if (details.startsAt.getTime() <= now.getTime()) {
+      throw new InvalidEventDetails('Event start time must be in the future')
+    }
     return new Event(
       null,
       code,
