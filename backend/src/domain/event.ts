@@ -63,15 +63,16 @@ export class Event {
   }
 
   update(details: EventDetails, now: Date): Event {
+    const valid = Event.validate(details, now)
     return new Event(
       this.id,
-      details.code,
-      details.name,
-      details.venue,
-      details.category,
-      details.startsAt,
-      details.ticketPricePaise,
-      details.seatsAvailable,
+      valid.code,
+      valid.name,
+      valid.venue,
+      valid.category,
+      valid.startsAt,
+      valid.ticketPricePaise,
+      valid.seatsAvailable,
     )
   }
 
