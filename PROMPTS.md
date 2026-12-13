@@ -213,6 +213,23 @@ used by both create and update (all tests still green).
 **Response:** Verified `main` has PR #8 merged, created `feature/ticket-booking`, and implemented `BookingService.bookTickets` (2 unit tests), `BookingRepository` contract against `InMemoryBookingRepository` (sharing `InMemoryEventRepository`) and `PrismaBookingRepository` (atomic conditional `updateMany` + `booking.create` inside `prisma.$transaction`), `toBooking`/`toBookingData` mappers, concurrent reservation race test (`Promise.allSettled`, 1 fulfilled / 1 `InsufficientSeats` / 0 seats left), and `POST /api/events/:id/book` (7 API tests). Final checks: `typecheck` pass, `build` pass, `test:unit` 78/78 pass (6 files), `test:db` 66/66 pass (10 files), `test:coverage` 144/144 pass (16 files, 95.72% lines, 89.41% branches).
 **My action:** Pending PR review.
 
+---
+
+## Module 8: My bookings and cancellation
+
+### P1 — Module 8 decisions and brief
+> Now start Module 8: My Bookings and Cancellation (Slice 8).
+> Approved decisions:
+> 1. Bookings must be ordered newest first by bookedAt descending, then id descending.
+> 2. List response: { bookings: [...] }.
+> 3. Cancellation response: { booking: {...} }, using the existing Module 7 booking response shape.
+
+(The full Module 8 brief — `BookingWithEvent`, `BookingNotFound`, `BookingService.listMyBookings`/`cancelBooking`, `PrismaBookingRepository.findById`/`findForUser`/`cancelAndReleaseSeats`, double-cancel race test, `GET /api/bookings/me`, and `POST /api/bookings/:id/cancel` — is preserved unedited in `prompts/`.)
+
+**Response:** Verified `main` has PR #9 merged, created `feature/my-bookings-cancellation`, and implemented `BookingService.listMyBookings`/`cancelBooking` (3 new unit tests), `BookingRepository` contract (`findById`, `findForUser` ordered newest first, `cancelAndReleaseSeats`) against `InMemoryBookingRepository` and `PrismaBookingRepository` (transactional conditional `CONFIRMED` -> `CANCELLED` update + seat restoration), double-cancel concurrency race test (`Promise.allSettled`, 1 fulfilled / 1 `BookingAlreadyCancelled` / seats restored once), and `GET /api/bookings/me` + `POST /api/bookings/:id/cancel` (8 API tests). Final checks: `typecheck` pass, `build` pass, `test:unit` 85/85 pass (6 files), `test:db` 79/79 pass (11 files), `test:coverage` 164/164 pass (17 files, 95.82% lines, 89.32% branches).
+**My action:** Pending PR review.
+
+
 
 
 
