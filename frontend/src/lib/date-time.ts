@@ -32,6 +32,13 @@ export function istDayStartUtcIso(date: string): string {
   return new Date(`${date}T00:00:00.000+05:30`).toISOString()
 }
 
+const IST_OFFSET_MS = 330 * 60 * 1000
+
 export function istDayEndUtcIso(date: string): string {
   return new Date(`${date}T23:59:59.999+05:30`).toISOString()
+}
+
+export function utcIsoToIstInput(iso: string): string {
+  const istShifted = new Date(new Date(iso).getTime() + IST_OFFSET_MS)
+  return istShifted.toISOString().slice(0, 16)
 }
