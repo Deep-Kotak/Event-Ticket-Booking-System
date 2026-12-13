@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { EmailAlreadyRegistered } from '../../../src/application/errors.js'
 import { AuthService } from '../../../src/application/services/auth-service.js'
 import { InMemoryUserRepository } from '../../support/in-memory-user-repository.js'
 import { FakePasswordHasher } from '../../support/fake-password-hasher.js'
@@ -60,5 +61,22 @@ describe('AuthService.register', () => {
     } as Parameters<typeof authService.register>[0])
 
     expect(user.role).toBe('USER')
+  })
+
+  it('rejects a duplicate email in any letter case', async () => {
+    const { authService } = createAuthService()
+    await authService.register({
+      name: 'Alice',
+      email: 'alice@example.com',
+      password: 'password123',
+    })
+
+    await expect(
+      authService.register({
+        name: 'Alice Two',
+        email: 'ALICE@Example.COM',
+        password: 'password456',
+      }),
+    ).rejects.toThrow(EmailAlreadyRegistered)
   })
 })
