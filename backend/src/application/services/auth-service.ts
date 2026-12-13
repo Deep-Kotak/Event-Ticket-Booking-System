@@ -47,6 +47,13 @@ export class AuthService {
     if (!user) {
       throw new InvalidCredentials()
     }
+    const matches = await this.passwordHasher.compare(
+      input.password,
+      user.passwordHash,
+    )
+    if (!matches) {
+      throw new InvalidCredentials()
+    }
     const token = this.tokenService.issue({ userId: user.id, role: user.role })
     return { token, user: toPublicUser(user) }
   }
