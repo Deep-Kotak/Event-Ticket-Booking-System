@@ -4,6 +4,7 @@ import {
   EventAlreadyStarted,
   InvalidEventDetails,
   InvalidSeatCount,
+  InvalidTicketCount,
 } from '../../../src/domain/errors.js'
 import {
   FIXED_NOW,
@@ -201,4 +202,15 @@ describe('Event.createBooking', () => {
 
     expect(booking.tickets).toBe(5)
   })
+
+  it.each([{ tickets: 0 }, { tickets: -1 }, { tickets: 2.5 }])(
+    'rejects $tickets tickets',
+    ({ tickets }) => {
+      const event = buildSavedEvent()
+
+      expect(() => event.createBooking(7, tickets, FIXED_NOW)).toThrow(
+        InvalidTicketCount,
+      )
+    },
+  )
 })
