@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { EmailAlreadyRegistered } from '../../../src/application/errors.js'
+import {
+  EmailAlreadyRegistered,
+  InvalidCredentials,
+} from '../../../src/application/errors.js'
 import { AuthService } from '../../../src/application/services/auth-service.js'
 import { InMemoryUserRepository } from '../../support/in-memory-user-repository.js'
 import { FakePasswordHasher } from '../../support/fake-password-hasher.js'
@@ -122,5 +125,29 @@ describe('AuthService.login', () => {
     })
 
     expect(result.user.email).toBe('alice@example.com')
+  })
+
+  it.each([
+    {
+      label: 'unknown email',
+      email: 'nobody@example.com',
+      password: 'password123',
+    },
+    {
+      label: 'wrong password',
+      email: 'alice@example.com',
+      password: 'wrong-password',
+    },
+  ])('rejects $label with InvalidCredentials', async ({ email, password }) => {
+    const { authService } = createAuthService()
+    await authService.register({
+      name: 'Alice',
+      email: 'alice@example.com',
+      password: 'password123',
+    })
+
+    await expect(authService.login({ email, password })).rejects.toThrow(
+      InvalidCredentials,
+    )
   })
 })
