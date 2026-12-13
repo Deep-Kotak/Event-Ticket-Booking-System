@@ -1,3 +1,4 @@
+import { DuplicateEventCode } from '../../domain/errors.js'
 import { Event, type EventDetails } from '../../domain/event.js'
 import type { BookingRepository } from '../booking-repository.js'
 import type { Clock } from '../clock.js'
@@ -12,6 +13,10 @@ export class EventService {
 
   async createEvent(details: EventDetails): Promise<Event> {
     const event = Event.create(details, this.clock.now())
+    const existing = await this.eventRepository.findByCode(event.code)
+    if (existing) {
+      throw new DuplicateEventCode(event.code)
+    }
     return this.eventRepository.create(event)
   }
 }
