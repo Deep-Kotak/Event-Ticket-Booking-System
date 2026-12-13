@@ -1,3 +1,4 @@
+import { EmailAlreadyRegistered } from '../errors.js'
 import type { PasswordHasher } from '../password-hasher.js'
 import type { TokenService } from '../token-service.js'
 import type { Role, UserRecord, UserRepository } from '../user-repository.js'
@@ -22,6 +23,10 @@ export class AuthService {
     password: string
   }): Promise<PublicUser> {
     const email = normalizeEmail(input.email)
+    const existing = await this.userRepository.findByEmail(email)
+    if (existing) {
+      throw new EmailAlreadyRegistered(email)
+    }
     const passwordHash = await this.passwordHasher.hash(input.password)
     const user = await this.userRepository.create({
       name: input.name,
