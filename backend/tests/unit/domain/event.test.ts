@@ -240,4 +240,12 @@ describe('Event.createBooking', () => {
 
     expect(() => event.createBooking(7, 1, now)).toThrow(EventAlreadyStarted)
   })
+
+  it('does not change the event seatsAvailable', () => {
+    const event = buildSavedEvent({ seatsAvailable: 10 })
+
+    event.createBooking(7, 4, FIXED_NOW)
+
+    expect(event.seatsAvailable).toBe(10)
+  })
 })
