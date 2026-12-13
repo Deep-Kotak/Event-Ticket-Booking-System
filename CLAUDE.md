@@ -21,6 +21,9 @@ copied from the committed `*.example` files. Prisma 7 does not load `.env`
 automatically.
 
 ### Backend (`backend/`)
+- `npm run build` — compile TypeScript into `dist/` using `tsconfig.build.json`
+- `npm run start` — start the compiled server (`node --env-file-if-exists=.env dist/src/server.js`)
+- `npm run dev` — build and start the backend server
 - `npm run typecheck` — type-check with `tsc`, no emit
 - `npm run prisma:generate` — generate the Prisma client into `generated/`
 - `npm run db:migrate:test` — apply migrations to the test database (loads `.env.test`)
