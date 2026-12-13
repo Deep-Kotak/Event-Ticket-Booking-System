@@ -1,4 +1,5 @@
 import { Prisma } from '../../../generated/prisma/client.js'
+import { Booking, type BookingStatus } from '../../domain/booking.js'
 import { Event, type Category } from '../../domain/event.js'
 
 type EventRow = {
@@ -38,5 +39,38 @@ export function toEventData(event: Event) {
     startsAt: event.startsAt,
     ticketPrice: paiseToDecimal(event.ticketPricePaise),
     seatsAvailable: event.seatsAvailable,
+  }
+}
+
+type BookingRow = {
+  id: number
+  userId: number
+  eventId: number
+  tickets: number
+  totalPrice: Prisma.Decimal
+  status: BookingStatus
+  bookedAt: Date
+}
+
+export function toBooking(row: BookingRow): Booking {
+  return Booking.fromPersistence({
+    id: row.id,
+    userId: row.userId,
+    eventId: row.eventId,
+    tickets: row.tickets,
+    totalPricePaise: row.totalPrice.mul(100).toNumber(),
+    status: row.status,
+    bookedAt: row.bookedAt,
+  })
+}
+
+export function toBookingData(booking: Booking) {
+  return {
+    userId: booking.userId,
+    eventId: booking.eventId,
+    tickets: booking.tickets,
+    totalPrice: paiseToDecimal(booking.totalPricePaise),
+    status: booking.status,
+    bookedAt: booking.bookedAt,
   }
 }
