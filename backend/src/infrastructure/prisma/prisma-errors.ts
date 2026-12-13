@@ -26,5 +26,15 @@ export function isUniqueConstraintViolation(
   if (Array.isArray(constraint?.fields) && constraint.fields.includes(field)) {
     return true
   }
-  return typeof constraint?.index === 'string' && constraint.index.includes(`_${field}_`)
+  return (
+    typeof constraint?.index === 'string' &&
+    constraint.index.includes(`_${field}_`)
+  )
+}
+
+export function isForeignKeyViolation(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === 'P2003'
+  )
 }

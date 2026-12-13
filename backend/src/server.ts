@@ -4,7 +4,7 @@ import { buildContainer } from './container.js'
 
 const config = loadConfig()
 const container = buildContainer(config)
-const app = createApp({ authService: container.authService })
+const app = createApp(container)
 
 app.listen(config.PORT, () => {
   console.log(`Server listening on port ${config.PORT}`)

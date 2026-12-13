@@ -52,3 +52,9 @@ export class BookingAlreadyCancelled extends DomainError {
     super('BOOKING_ALREADY_CANCELLED', message)
   }
 }
+
+export class DuplicateEventCode extends DomainError {
+  constructor(code: string) {
+    super('DUPLICATE_EVENT_CODE', `Event code ${code} already exists`)
+  }
+}
