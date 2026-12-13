@@ -1,3 +1,9 @@
+import {
+  BookingAlreadyCancelled,
+  EventAlreadyStarted,
+  NotBookingOwner,
+} from './errors.js'
+
 export type BookingStatus = 'CONFIRMED' | 'CANCELLED'
 
 export class Booking {
@@ -28,5 +34,64 @@ export class Booking {
       'CONFIRMED',
       params.bookedAt,
     )
+  }
+
+  static fromPersistence(record: {
+    id: number
+    userId: number
+    eventId: number
+    tickets: number
+    totalPricePaise: number
+    status: BookingStatus
+    bookedAt: Date
+  }): Booking {
+    return new Booking(
+      record.id,
+      record.userId,
+      record.eventId,
+      record.tickets,
+      record.totalPricePaise,
+      record.status,
+      record.bookedAt,
+    )
+  }
+
+  cancel(
+    requestingUserId: number,
+    eventStartsAt: Date,
+    now: Date,
+  ): Booking {
+    this.assertCanCancel(requestingUserId, eventStartsAt, now)
+    return new Booking(
+      this.id,
+      this.userId,
+      this.eventId,
+      this.tickets,
+      this.totalPricePaise,
+      'CANCELLED',
+      this.bookedAt,
+    )
+  }
+
+  private assertCanCancel(
+    requestingUserId: number,
+    eventStartsAt: Date,
+    now: Date,
+  ): void {
+    if (requestingUserId !== this.userId) {
+      throw new NotBookingOwner(
+        `User ${requestingUserId} cannot cancel booking ${this.id} owned by user ${this.userId}`,
+      )
+    }
+    if (this.status === 'CANCELLED') {
+      throw new BookingAlreadyCancelled(
+        `Booking ${this.id} is already cancelled`,
+      )
+    }
+    if (eventStartsAt.getTime() <= now.getTime()) {
+      throw new EventAlreadyStarted(
+        'Cannot cancel a booking after the event has started',
+      )
+    }
   }
 }

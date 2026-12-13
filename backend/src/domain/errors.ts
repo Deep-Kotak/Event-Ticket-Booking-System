@@ -40,3 +40,15 @@ export class InsufficientSeats extends DomainError {
     super('INSUFFICIENT_SEATS', message)
   }
 }
+
+export class NotBookingOwner extends DomainError {
+  constructor(message: string) {
+    super('NOT_BOOKING_OWNER', message)
+  }
+}
+
+export class BookingAlreadyCancelled extends DomainError {
+  constructor(message: string) {
+    super('BOOKING_ALREADY_CANCELLED', message)
+  }
+}
