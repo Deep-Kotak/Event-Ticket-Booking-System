@@ -2,6 +2,7 @@ import { DuplicateEventCode } from '../../domain/errors.js'
 import { Event, type EventDetails } from '../../domain/event.js'
 import type { BookingRepository } from '../booking-repository.js'
 import type { Clock } from '../clock.js'
+import { EventNotFound } from '../errors.js'
 import type { EventRepository } from '../event-repository.js'
 
 export class EventService {
@@ -18,5 +19,14 @@ export class EventService {
       throw new DuplicateEventCode(event.code)
     }
     return this.eventRepository.create(event)
+  }
+
+  async updateEvent(id: number, details: EventDetails): Promise<Event> {
+    const event = await this.eventRepository.findById(id)
+    if (!event) {
+      throw new EventNotFound(id)
+    }
+    const updated = event.update(details, this.clock.now())
+    return this.eventRepository.update(updated)
   }
 }
