@@ -28,3 +28,9 @@ export class InvalidSeatCount extends DomainError {
     super('INVALID_SEAT_COUNT', message)
   }
 }
+
+export class InvalidTicketCount extends DomainError {
+  constructor(message: string) {
+    super('INVALID_TICKET_COUNT', message)
+  }
+}

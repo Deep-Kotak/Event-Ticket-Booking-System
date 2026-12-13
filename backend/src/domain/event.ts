@@ -3,6 +3,7 @@ import {
   EventAlreadyStarted,
   InvalidEventDetails,
   InvalidSeatCount,
+  InvalidTicketCount,
 } from './errors.js'
 
 export type Category = 'CONCERT' | 'CONFERENCE' | 'SPORTS' | 'THEATRE'
@@ -110,6 +111,11 @@ export class Event {
   }
 
   createBooking(userId: number, tickets: number, now: Date): Booking {
+    if (!Number.isInteger(tickets) || tickets < 1) {
+      throw new InvalidTicketCount(
+        'Ticket count must be a whole number of at least 1',
+      )
+    }
     return Booking.create({
       userId,
       eventId: this.id as number,
