@@ -41,7 +41,9 @@ export class AuthService {
     email: string
     password: string
   }): Promise<{ token: string; user: PublicUser }> {
-    const user = await this.userRepository.findByEmail(input.email)
+    const user = await this.userRepository.findByEmail(
+      normalizeEmail(input.email),
+    )
     if (!user) {
       throw new InvalidCredentials()
     }
