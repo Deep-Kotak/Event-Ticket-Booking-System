@@ -216,10 +216,7 @@ The repository was created on GitHub with an initial README commit, so `main` ne
 | Features | Separate Red (`test:`), Green (`feat:` or `fix:`) and Refactor (`refactor:`) commits |
 | Always | Never combine unrelated changes. Conventional Commit messages |
 
-Every AI-assisted commit has a short body saying how AI helped, two blank lines, then the matching attribution trailer (hand-written commits get no AI trailer; keep the Git author identity unchanged):
-
-- Claude Code: `Co-authored-by: Claude <AI@users.noreply.github.com>`
-- Google Antigravity: `Assisted-by: Google Antigravity`
+Every AI-assisted commit has a short body saying how AI helped, two blank lines, and a trailer naming the AI tool that assisted, in the assignment's format: `Co-authored-by: <AI tool name> <AI@users.noreply.github.com>`. Commits made with Google Antigravity also include `Assisted-by: Google Antigravity`. (Hand-written commits get no AI trailer; keep the Git author identity unchanged.)
 
 ### Branch plan
 
@@ -247,6 +244,7 @@ Every AI-assisted commit has a short body saying how AI helped, two blank lines,
 
 - Claude (claude.ai chat) acts as the implementation planner: it proposes options, and I decide each one. For each module it writes the plan and a complete Claude Code prompt.
 - Claude Code acts as the developer: it implements one module at a time from the approved prompt, on the module's feature branch, test first.
+- From Module 10, Google Antigravity also acts as the developer, under the same rules.
 - I review every module's output and PR and approve each merge. The next module starts only after I approve the current one.
 
 The rules Claude Code follows are in `CLAUDE.md`, `primary_rules.md` and the two project skills.

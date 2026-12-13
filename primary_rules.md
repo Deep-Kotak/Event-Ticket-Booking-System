@@ -59,8 +59,6 @@
 ## 10. Git
 - Work only on feature/<name> or fix/<name> branches from the latest main. Never commit or push to main.
 - One single-purpose commit per document, per dependency change (package.json and lockfile together) and per configuration change where practical. Separate Red, Green and Refactor commits. Never mix unrelated changes.
-- Conventional Commit messages. Every AI-assisted commit ends with two blank lines and the matching attribution trailer (hand-written commits get no AI trailer; keep the Git author identity unchanged):
-  - Claude Code: `Co-authored-by: Claude <AI@users.noreply.github.com>`
-  - Google Antigravity: `Assisted-by: Google Antigravity`
+- Conventional Commit messages. Every AI-assisted commit ends with two blank lines and a trailer naming the AI tool that assisted, in the assignment's format: `Co-authored-by: <AI tool name> <AI@users.noreply.github.com>`. Commits made with Google Antigravity also include `Assisted-by: Google Antigravity`. (Hand-written commits get no AI trailer; keep the Git author identity unchanged.)
 - Push the branch, open a PR into main with the tests run and their results. Never merge without my approval. Merge commits only, never squash.
 - Never edit, summarise or reformat anything in prompts/.

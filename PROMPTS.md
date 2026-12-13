@@ -243,6 +243,18 @@ used by both create and update (all tests still green).
 **Response:** Verified `main` has PR #10 merged, created `feature/seed-data`, committed TypeScript build config, `db:migrate`/`db:seed` scripts, and `.env.example` updates, and implemented `runSeed` (`src/infrastructure/prisma/seed.ts`) + thin entry (`prisma/seed.ts`) test-first (`seed.test.ts`, 4 tests). Ran `npm run db:seed` twice against the dev database: Run 1 `{ usersCreated: 2, eventsCreated: 6 }`, Run 2 `{ usersCreated: 0, eventsCreated: 0 }`. Updated `CLAUDE.md`. Final checks: `typecheck` pass, `build` pass, `test:unit` 85/85 pass (6 files), `test:db` 83/83 pass (12 files), `test:coverage` 168/168 pass (18 files, 96.09% lines, 89.56% branches, `seed.ts` 100%).
 **My action:** Pending PR review.
 
+---
+
+## Module 10: Frontend foundation
+
+### P1 — Module 10 brief (Google Antigravity)
+> You are the developer for the Event Ticket Booking System, an Incubyte TDD kata. I am the reviewer. Work only on Module 10: Frontend Foundation. Do not start any other module.
+
+(Implemented using Google Antigravity. The full brief — pre-checks, multi-tool AI trailer doc updates, `react-router` & `test-setup.ts`, `types/api.ts`, `lib/date-time.ts`, `lib/money.ts`, `api/client.ts`, `api/auth-api.ts`, `auth/AuthContext.tsx`, `auth/RequireAuth.tsx`, `ui/` components, `Header`/`Layout`, `LoginPage`, `RegisterPage`, `NotFoundPage`, placeholder pages, `App`/`main` routing, all 7 test suites, and manual smoke check — is preserved unedited in `prompts/`.)
+
+**Response:** Verified `main` has PR #11 merged, created `feature/frontend-foundation`, updated AI attribution trailers in `primary_rules.md`, Clean Code `SKILL.md`, and `docs/adr/005-testing-and-workflow.md`, installed `react-router`, configured `src/test-setup.ts`, and implemented all Module 10 utilities, API client, auth context/guard, UI components, pages, and routes test-first (separate RED and GREEN commits). Final checks: frontend `build` pass, `test` 22/22 pass (7 files), `test:coverage` 83.23% lines / 81.57% branches; backend `test:unit` 85/85 pass (6 files); manual browser smoke check 6/6 passed.
+**My action:** Pending PR review.
+
 
 
 
