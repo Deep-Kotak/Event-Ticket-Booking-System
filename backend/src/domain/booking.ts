@@ -1,4 +1,8 @@
-import { BookingAlreadyCancelled, NotBookingOwner } from './errors.js'
+import {
+  BookingAlreadyCancelled,
+  EventAlreadyStarted,
+  NotBookingOwner,
+} from './errors.js'
 
 export type BookingStatus = 'CONFIRMED' | 'CANCELLED'
 
@@ -54,8 +58,8 @@ export class Booking {
 
   cancel(
     requestingUserId: number,
-    _eventStartsAt: Date,
-    _now: Date,
+    eventStartsAt: Date,
+    now: Date,
   ): Booking {
     if (requestingUserId !== this.userId) {
       throw new NotBookingOwner(
@@ -65,6 +69,11 @@ export class Booking {
     if (this.status === 'CANCELLED') {
       throw new BookingAlreadyCancelled(
         `Booking ${this.id} is already cancelled`,
+      )
+    }
+    if (eventStartsAt.getTime() <= now.getTime()) {
+      throw new EventAlreadyStarted(
+        'Cannot cancel a booking after the event has started',
       )
     }
     return new Booking(
