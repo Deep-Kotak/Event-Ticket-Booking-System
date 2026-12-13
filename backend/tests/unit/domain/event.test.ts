@@ -5,7 +5,11 @@ import {
   InvalidEventDetails,
   InvalidSeatCount,
 } from '../../../src/domain/errors.js'
-import { FIXED_NOW, buildEventDetails } from '../../support/builders.js'
+import {
+  FIXED_NOW,
+  buildEventDetails,
+  buildSavedEvent,
+} from '../../support/builders.js'
 
 describe('Event.create', () => {
   it('creates an event from valid details', () => {
@@ -165,5 +169,20 @@ describe('Event.addSeats', () => {
     const afterStart = new Date(event.startsAt.getTime() + 1000)
 
     expect(() => event.addSeats(10, afterStart)).toThrow(EventAlreadyStarted)
+  })
+})
+
+describe('Event.createBooking', () => {
+  it('creates a CONFIRMED booking with the user, event id, tickets and bookedAt = now', () => {
+    const event = buildSavedEvent({ id: 12 })
+
+    const booking = event.createBooking(7, 2, FIXED_NOW)
+
+    expect(booking.id).toBeNull()
+    expect(booking.userId).toBe(7)
+    expect(booking.eventId).toBe(12)
+    expect(booking.tickets).toBe(2)
+    expect(booking.status).toBe('CONFIRMED')
+    expect(booking.bookedAt).toBe(FIXED_NOW)
   })
 })

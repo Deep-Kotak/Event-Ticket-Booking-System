@@ -1,4 +1,4 @@
-import type { EventDetails } from '../../src/domain/event.js'
+import { Event, type EventDetails } from '../../src/domain/event.js'
 
 export const FIXED_NOW = new Date('2027-01-01T00:00:00.000Z')
 
@@ -17,4 +17,11 @@ export function buildEventDetails(
     seatsAvailable: 100,
     ...overrides,
   }
+}
+
+export function buildSavedEvent(
+  overrides: Partial<EventDetails> & { id?: number } = {},
+): Event {
+  const { id = 1, ...detailsOverrides } = overrides
+  return Event.fromPersistence({ ...buildEventDetails(detailsOverrides), id })
 }
