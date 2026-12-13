@@ -13,6 +13,8 @@ export function createEventRouter(
   const controller = new EventController(eventService)
   const authenticate = requireAuth(tokenService)
 
+  router.get('/', authenticate, controller.list)
+  router.get('/search', authenticate, controller.search)
   router.post('/', authenticate, requireAdmin, controller.create)
   router.put('/:id', authenticate, requireAdmin, controller.update)
   router.delete('/:id', authenticate, requireAdmin, controller.delete)
