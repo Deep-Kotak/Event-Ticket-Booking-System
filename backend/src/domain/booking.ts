@@ -29,4 +29,24 @@ export class Booking {
       params.bookedAt,
     )
   }
+
+  static fromPersistence(record: {
+    id: number
+    userId: number
+    eventId: number
+    tickets: number
+    totalPricePaise: number
+    status: BookingStatus
+    bookedAt: Date
+  }): Booking {
+    return new Booking(
+      record.id,
+      record.userId,
+      record.eventId,
+      record.tickets,
+      record.totalPricePaise,
+      record.status,
+      record.bookedAt,
+    )
+  }
 }
