@@ -18,6 +18,12 @@ export class EventNotFound extends DomainError {
   }
 }
 
+export class BookingNotFound extends DomainError {
+  constructor(id: number) {
+    super('BOOKING_NOT_FOUND', `Booking ${id} was not found`)
+  }
+}
+
 export class EventHasBookings extends DomainError {
   constructor(id: number) {
     super(

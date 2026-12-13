@@ -12,9 +12,10 @@ runEventRepositoryContract(() => new InMemoryEventRepository())
 runBookingRepositoryContract(() => {
   const eventRepository = new InMemoryEventRepository()
   const bookingRepository = new InMemoryBookingRepository(eventRepository)
+  let nextUserId = 1
   return {
     bookingRepository,
-    insertUser: async () => 1,
+    insertUser: async () => nextUserId++,
     insertEvent: async (overrides) => {
       const saved = await eventRepository.create(
         Event.create(buildEventDetails(overrides), FIXED_NOW),

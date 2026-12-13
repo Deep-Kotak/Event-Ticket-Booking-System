@@ -1,6 +1,12 @@
-import type { BookingRepository } from '../../src/application/booking-repository.js'
+import type {
+  BookingRepository,
+  BookingWithEvent,
+} from '../../src/application/booking-repository.js'
 import { Booking } from '../../src/domain/booking.js'
-import { InsufficientSeats } from '../../src/domain/errors.js'
+import {
+  BookingAlreadyCancelled,
+  InsufficientSeats,
+} from '../../src/domain/errors.js'
 import type { InMemoryEventRepository } from './in-memory-event-repository.js'
 
 export class InMemoryBookingRepository implements BookingRepository {
@@ -19,6 +25,37 @@ export class InMemoryBookingRepository implements BookingRepository {
       this.eventIdsWithBookings.has(eventId) ||
       this.bookings.some((booking) => booking.eventId === eventId)
     )
+  }
+
+  async findById(id: number): Promise<Booking | null> {
+    return this.bookings.find((booking) => booking.id === id) ?? null
+  }
+
+  async findForUser(userId: number): Promise<BookingWithEvent[]> {
+    if (!this.eventRepository) {
+      throw new Error('InMemoryEventRepository is required for findForUser')
+    }
+    const matching = this.bookings
+      .filter((booking) => booking.userId === userId)
+      .sort(
+        (a, b) =>
+          b.bookedAt.getTime() - a.bookedAt.getTime() || b.id! - a.id!,
+      )
+    const results: BookingWithEvent[] = []
+    for (const booking of matching) {
+      const event = await this.eventRepository.findById(booking.eventId)
+      if (!event) continue
+      results.push({
+        booking,
+        event: {
+          id: event.id!,
+          code: event.code,
+          name: event.name,
+          startsAt: event.startsAt,
+        },
+      })
+    }
+    return results
   }
 
   async createWithSeatReservation(booking: Booking): Promise<Booking> {
@@ -41,5 +78,21 @@ export class InMemoryBookingRepository implements BookingRepository {
     })
     this.bookings.push(saved)
     return saved
+  }
+
+  async cancelAndReleaseSeats(booking: Booking): Promise<Booking> {
+    if (!this.eventRepository) {
+      throw new Error('InMemoryEventRepository is required for cancellation')
+    }
+    const index = this.bookings.findIndex((item) => item.id === booking.id)
+    const stored = index === -1 ? null : this.bookings[index]
+    if (!stored || stored.status !== 'CONFIRMED') {
+      throw new BookingAlreadyCancelled(
+        `Booking ${booking.id} is already cancelled`,
+      )
+    }
+    this.bookings[index] = booking
+    await this.eventRepository.incrementSeats(booking.eventId, booking.tickets)
+    return booking
   }
 }
