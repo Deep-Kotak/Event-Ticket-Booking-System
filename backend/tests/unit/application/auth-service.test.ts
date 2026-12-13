@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest'
+import { AuthService } from '../../../src/application/services/auth-service.js'
+import { InMemoryUserRepository } from '../../support/in-memory-user-repository.js'
+import { FakePasswordHasher } from '../../support/fake-password-hasher.js'
+import { FakeTokenService } from '../../support/fake-token-service.js'
+
+function createAuthService() {
+  const userRepository = new InMemoryUserRepository()
+  const passwordHasher = new FakePasswordHasher()
+  const tokenService = new FakeTokenService()
+  const authService = new AuthService(
+    userRepository,
+    passwordHasher,
+    tokenService,
+  )
+  return { authService, userRepository }
+}
+
+describe('AuthService.register', () => {
+  it('creates a USER with a hashed password and returns no hash', async () => {
+    const { authService, userRepository } = createAuthService()
+
+    const user = await authService.register({
+      name: 'Alice',
+      email: 'alice@example.com',
+      password: 'password123',
+    })
+
+    expect(user).toEqual({
+      id: 1,
+      name: 'Alice',
+      email: 'alice@example.com',
+      role: 'USER',
+    })
+    expect('passwordHash' in user).toBe(false)
+    const saved = await userRepository.findByEmail('alice@example.com')
+    expect(saved?.passwordHash).toBe('hashed:password123')
+  })
+})
