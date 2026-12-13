@@ -1,3 +1,5 @@
+import { NotBookingOwner } from './errors.js'
+
 export type BookingStatus = 'CONFIRMED' | 'CANCELLED'
 
 export class Booking {
@@ -51,10 +53,15 @@ export class Booking {
   }
 
   cancel(
-    _requestingUserId: number,
+    requestingUserId: number,
     _eventStartsAt: Date,
     _now: Date,
   ): Booking {
+    if (requestingUserId !== this.userId) {
+      throw new NotBookingOwner(
+        `User ${requestingUserId} cannot cancel booking ${this.id} owned by user ${this.userId}`,
+      )
+    }
     return new Booking(
       this.id,
       this.userId,
