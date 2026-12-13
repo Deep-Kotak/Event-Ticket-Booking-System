@@ -3,7 +3,10 @@ import { Event, type EventDetails } from '../../domain/event.js'
 import type { BookingRepository } from '../booking-repository.js'
 import type { Clock } from '../clock.js'
 import { EventHasBookings, EventNotFound } from '../errors.js'
-import type { EventRepository } from '../event-repository.js'
+import type {
+  EventRepository,
+  EventSearchCriteria,
+} from '../event-repository.js'
 
 export class EventService {
   constructor(
@@ -53,5 +56,13 @@ export class EventService {
     }
     event.addSeats(seats, this.clock.now())
     return this.eventRepository.incrementSeats(id, seats)
+  }
+
+  async listUpcoming(): Promise<Event[]> {
+    return this.eventRepository.search({}, this.clock.now())
+  }
+
+  async searchEvents(criteria: EventSearchCriteria): Promise<Event[]> {
+    return this.eventRepository.search(criteria, this.clock.now())
   }
 }

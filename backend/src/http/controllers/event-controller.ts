@@ -5,10 +5,22 @@ import {
   addSeatsBodySchema,
   eventBodySchema,
   idParamSchema,
+  searchQuerySchema,
 } from '../schemas/event-schemas.js'
 
 export class EventController {
   constructor(private readonly eventService: EventService) {}
+
+  list = async (_req: Request, res: Response): Promise<void> => {
+    const events = await this.eventService.listUpcoming()
+    res.status(200).json({ events: events.map(formatEvent) })
+  }
+
+  search = async (req: Request, res: Response): Promise<void> => {
+    const criteria = searchQuerySchema.parse(req.query)
+    const events = await this.eventService.searchEvents(criteria)
+    res.status(200).json({ events: events.map(formatEvent) })
+  }
 
   create = async (req: Request, res: Response): Promise<void> => {
     const details = eventBodySchema.parse(req.body)

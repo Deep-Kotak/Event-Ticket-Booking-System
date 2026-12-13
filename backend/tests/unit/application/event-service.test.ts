@@ -5,6 +5,7 @@ import {
 } from '../../../src/application/errors.js'
 import { EventService } from '../../../src/application/services/event-service.js'
 import { DuplicateEventCode } from '../../../src/domain/errors.js'
+import { Event } from '../../../src/domain/event.js'
 import { FIXED_NOW, buildEventDetails } from '../../support/builders.js'
 import { FixedClock } from '../../support/fixed-clock.js'
 import { InMemoryBookingRepository } from '../../support/in-memory-booking-repository.js'
@@ -124,5 +125,46 @@ describe('EventService.addSeats', () => {
     const updated = await eventService.addSeats(created.id!, 25)
 
     expect(updated.seatsAvailable).toBe(75)
+  })
+})
+
+describe('EventService.listUpcoming', () => {
+  it('returns only events after the clock time', async () => {
+    const { eventService, eventRepository } = createEventService()
+    await eventRepository.create(
+      Event.fromPersistence({
+        ...buildEventDetails({
+          code: 'PAST-1',
+          startsAt: new Date(FIXED_NOW.getTime() - 1000),
+        }),
+        id: 1,
+      }),
+    )
+    const future = await eventService.createEvent(
+      buildEventDetails({ code: 'FUT-1' }),
+    )
+
+    const events = await eventService.listUpcoming()
+
+    expect(events).toEqual([future])
+  })
+})
+
+describe('EventService.searchEvents', () => {
+  it('applies the criteria with the clock time', async () => {
+    const { eventService } = createEventService()
+    const match = await eventService.createEvent(
+      buildEventDetails({ code: 'CONC-1', name: 'Rock Night', category: 'CONCERT' }),
+    )
+    await eventService.createEvent(
+      buildEventDetails({ code: 'CONF-1', name: 'Tech Conf', category: 'CONFERENCE' }),
+    )
+
+    const events = await eventService.searchEvents({
+      name: 'rock',
+      category: 'CONCERT',
+    })
+
+    expect(events).toEqual([match])
   })
 })

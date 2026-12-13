@@ -1,9 +1,12 @@
-import type { PrismaClient } from '../../../generated/prisma/client.js'
+import type { Prisma, PrismaClient } from '../../../generated/prisma/client.js'
 import { EventHasBookings } from '../../application/errors.js'
-import type { EventRepository } from '../../application/event-repository.js'
+import type {
+  EventRepository,
+  EventSearchCriteria,
+} from '../../application/event-repository.js'
 import { DuplicateEventCode } from '../../domain/errors.js'
 import type { Event } from '../../domain/event.js'
-import { toEvent, toEventData } from './mappers.js'
+import { paiseToDecimal, toEvent, toEventData } from './mappers.js'
 import {
   isForeignKeyViolation,
   isUniqueConstraintViolation,
@@ -66,5 +69,42 @@ export class PrismaEventRepository implements EventRepository {
       data: { seatsAvailable: { increment: seats } },
     })
     return toEvent(row)
+  }
+
+  async search(criteria: EventSearchCriteria, now: Date): Promise<Event[]> {
+    const conditions: Prisma.EventWhereInput[] = [{ startsAt: { gt: now } }]
+    if (criteria.name) {
+      conditions.push({ name: { contains: criteria.name, mode: 'insensitive' } })
+    }
+    if (criteria.venue) {
+      conditions.push({
+        venue: { contains: criteria.venue, mode: 'insensitive' },
+      })
+    }
+    if (criteria.category) {
+      conditions.push({ category: criteria.category })
+    }
+    if (criteria.startsFrom) {
+      conditions.push({ startsAt: { gte: criteria.startsFrom } })
+    }
+    if (criteria.startsTo) {
+      conditions.push({ startsAt: { lte: criteria.startsTo } })
+    }
+    if (criteria.minPricePaise !== undefined) {
+      conditions.push({
+        ticketPrice: { gte: paiseToDecimal(criteria.minPricePaise) },
+      })
+    }
+    if (criteria.maxPricePaise !== undefined) {
+      conditions.push({
+        ticketPrice: { lte: paiseToDecimal(criteria.maxPricePaise) },
+      })
+    }
+
+    const rows = await this.prisma.event.findMany({
+      where: { AND: conditions },
+      orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+    })
+    return rows.map(toEvent)
   }
 }
