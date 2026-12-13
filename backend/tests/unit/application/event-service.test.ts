@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest'
+import { EventService } from '../../../src/application/services/event-service.js'
+import { FIXED_NOW, buildEventDetails } from '../../support/builders.js'
+import { FixedClock } from '../../support/fixed-clock.js'
+import { InMemoryBookingRepository } from '../../support/in-memory-booking-repository.js'
+import { InMemoryEventRepository } from '../../support/in-memory-event-repository.js'
+
+function createEventService() {
+  const eventRepository = new InMemoryEventRepository()
+  const bookingRepository = new InMemoryBookingRepository()
+  const clock = new FixedClock(FIXED_NOW)
+  const eventService = new EventService(
+    eventRepository,
+    bookingRepository,
+    clock,
+  )
+  return { eventService, eventRepository, bookingRepository }
+}
+
+describe('EventService.createEvent', () => {
+  it('saves and returns the event with an id', async () => {
+    const { eventService } = createEventService()
+    const details = buildEventDetails()
+
+    const created = await eventService.createEvent(details)
+
+    expect(created.id).toBe(1)
+    expect(created.code).toBe(details.code)
+    expect(created.name).toBe(details.name)
+    expect(created.venue).toBe(details.venue)
+    expect(created.category).toBe(details.category)
+    expect(created.startsAt).toBe(details.startsAt)
+    expect(created.ticketPricePaise).toBe(details.ticketPricePaise)
+    expect(created.seatsAvailable).toBe(details.seatsAvailable)
+  })
+})
