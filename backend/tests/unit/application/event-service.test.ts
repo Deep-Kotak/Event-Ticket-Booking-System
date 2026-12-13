@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { EventNotFound } from '../../../src/application/errors.js'
 import { EventService } from '../../../src/application/services/event-service.js'
 import { DuplicateEventCode } from '../../../src/domain/errors.js'
 import { FIXED_NOW, buildEventDetails } from '../../support/builders.js'
@@ -42,5 +43,15 @@ describe('EventService.createEvent', () => {
     await expect(
       eventService.createEvent(buildEventDetails({ code: 'conc-2027-01' })),
     ).rejects.toThrow(DuplicateEventCode)
+  })
+})
+
+describe('EventService.updateEvent', () => {
+  it('rejects an unknown event', async () => {
+    const { eventService } = createEventService()
+
+    await expect(
+      eventService.updateEvent(999, buildEventDetails()),
+    ).rejects.toThrow(EventNotFound)
   })
 })
