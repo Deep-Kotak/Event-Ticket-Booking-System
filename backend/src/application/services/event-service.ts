@@ -27,6 +27,10 @@ export class EventService {
       throw new EventNotFound(id)
     }
     const updated = event.update(details, this.clock.now())
+    const existing = await this.eventRepository.findByCode(updated.code)
+    if (existing && existing.id !== id) {
+      throw new DuplicateEventCode(updated.code)
+    }
     return this.eventRepository.update(updated)
   }
 }
