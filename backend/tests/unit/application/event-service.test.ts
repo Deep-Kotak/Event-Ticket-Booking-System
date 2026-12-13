@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EventService } from '../../../src/application/services/event-service.js'
+import { DuplicateEventCode } from '../../../src/domain/errors.js'
 import { FIXED_NOW, buildEventDetails } from '../../support/builders.js'
 import { FixedClock } from '../../support/fixed-clock.js'
 import { InMemoryBookingRepository } from '../../support/in-memory-booking-repository.js'
@@ -32,5 +33,14 @@ describe('EventService.createEvent', () => {
     expect(created.startsAt).toBe(details.startsAt)
     expect(created.ticketPricePaise).toBe(details.ticketPricePaise)
     expect(created.seatsAvailable).toBe(details.seatsAvailable)
+  })
+
+  it('rejects a code that is already used', async () => {
+    const { eventService } = createEventService()
+    await eventService.createEvent(buildEventDetails({ code: 'CONC-2027-01' }))
+
+    await expect(
+      eventService.createEvent(buildEventDetails({ code: 'conc-2027-01' })),
+    ).rejects.toThrow(DuplicateEventCode)
   })
 })
