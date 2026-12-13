@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { EventNotFound } from '../../../src/application/errors.js'
 import { BookingService } from '../../../src/application/services/booking-service.js'
 import { Event } from '../../../src/domain/event.js'
 import { FIXED_NOW, buildEventDetails } from '../../support/builders.js'
@@ -39,5 +40,13 @@ describe('BookingService.bookTickets', () => {
     expect(booking.bookedAt).toBe(FIXED_NOW)
     const updatedEvent = await eventRepository.findById(event.id!)
     expect(updatedEvent?.seatsAvailable).toBe(7)
+  })
+
+  it('rejects an unknown event', async () => {
+    const { bookingService } = createBookingService()
+
+    await expect(bookingService.bookTickets(7, 999, 1)).rejects.toThrow(
+      EventNotFound,
+    )
   })
 })
