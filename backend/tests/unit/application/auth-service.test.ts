@@ -107,4 +107,20 @@ describe('AuthService.login', () => {
       role: 'USER',
     })
   })
+
+  it('normalizes the email', async () => {
+    const { authService } = createAuthService()
+    await authService.register({
+      name: 'Alice',
+      email: 'alice@example.com',
+      password: 'password123',
+    })
+
+    const result = await authService.login({
+      email: '  ALICE@Example.COM  ',
+      password: 'password123',
+    })
+
+    expect(result.user.email).toBe('alice@example.com')
+  })
 })
