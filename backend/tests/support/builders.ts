@@ -1,3 +1,4 @@
+import { Booking, type BookingStatus } from '../../src/domain/booking.js'
 import { Event, type EventDetails } from '../../src/domain/event.js'
 
 export const FIXED_NOW = new Date('2027-01-01T00:00:00.000Z')
@@ -24,4 +25,29 @@ export function buildSavedEvent(
 ): Event {
   const { id = 1, ...detailsOverrides } = overrides
   return Event.fromPersistence({ ...buildEventDetails(detailsOverrides), id })
+}
+
+export type SavedBookingFields = {
+  id: number
+  userId: number
+  eventId: number
+  tickets: number
+  totalPricePaise: number
+  status: BookingStatus
+  bookedAt: Date
+}
+
+export function buildSavedBooking(
+  overrides: Partial<SavedBookingFields> = {},
+): Booking {
+  return Booking.fromPersistence({
+    id: 1,
+    userId: 10,
+    eventId: 1,
+    tickets: 2,
+    totalPricePaise: 99900,
+    status: 'CONFIRMED',
+    bookedAt: FIXED_NOW,
+    ...overrides,
+  })
 }
