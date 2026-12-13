@@ -1,5 +1,8 @@
 import type { Booking } from '../../domain/booking.js'
-import type { BookingRepository } from '../booking-repository.js'
+import type {
+  BookingRepository,
+  BookingWithEvent,
+} from '../booking-repository.js'
 import type { Clock } from '../clock.js'
 import { EventNotFound } from '../errors.js'
 import type { EventRepository } from '../event-repository.js'
@@ -22,5 +25,9 @@ export class BookingService {
     }
     const booking = event.createBooking(userId, tickets, this.clock.now())
     return this.bookingRepository.createWithSeatReservation(booking)
+  }
+
+  async listMyBookings(userId: number): Promise<BookingWithEvent[]> {
+    return this.bookingRepository.findForUser(userId)
   }
 }

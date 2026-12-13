@@ -1,5 +1,8 @@
 import type { PrismaClient } from '../../../generated/prisma/client.js'
-import type { BookingRepository } from '../../application/booking-repository.js'
+import type {
+  BookingRepository,
+  BookingWithEvent,
+} from '../../application/booking-repository.js'
 import type { Booking } from '../../domain/booking.js'
 import { InsufficientSeats } from '../../domain/errors.js'
 import { toBooking, toBookingData } from './mappers.js'
@@ -34,5 +37,17 @@ export class PrismaBookingRepository implements BookingRepository {
       const row = await tx.booking.create({ data: toBookingData(booking) })
       return toBooking(row)
     })
+  }
+
+  async findById(): Promise<Booking | null> {
+    throw new Error('Not implemented')
+  }
+
+  async findForUser(): Promise<BookingWithEvent[]> {
+    throw new Error('Not implemented')
+  }
+
+  async cancelAndReleaseSeats(): Promise<Booking> {
+    throw new Error('Not implemented')
   }
 }
