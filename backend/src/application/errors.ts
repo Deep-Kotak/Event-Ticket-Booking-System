@@ -11,3 +11,30 @@ export class InvalidCredentials extends DomainError {
     super('INVALID_CREDENTIALS', 'Invalid email or password')
   }
 }
+
+export class EventNotFound extends DomainError {
+  constructor(id: number) {
+    super('EVENT_NOT_FOUND', `Event ${id} was not found`)
+  }
+}
+
+export class EventHasBookings extends DomainError {
+  constructor(id: number) {
+    super(
+      'EVENT_HAS_BOOKINGS',
+      `Event ${id} cannot be deleted because it has bookings`,
+    )
+  }
+}
+
+export class AuthenticationRequired extends DomainError {
+  constructor() {
+    super('AUTHENTICATION_REQUIRED', 'Please log in to continue')
+  }
+}
+
+export class AdminRequired extends DomainError {
+  constructor() {
+    super('ADMIN_REQUIRED', 'Admin access required')
+  }
+}

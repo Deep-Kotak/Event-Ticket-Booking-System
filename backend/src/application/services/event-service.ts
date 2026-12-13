@@ -1,0 +1,17 @@
+import { Event, type EventDetails } from '../../domain/event.js'
+import type { BookingRepository } from '../booking-repository.js'
+import type { Clock } from '../clock.js'
+import type { EventRepository } from '../event-repository.js'
+
+export class EventService {
+  constructor(
+    private readonly eventRepository: EventRepository,
+    private readonly bookingRepository: BookingRepository,
+    private readonly clock: Clock,
+  ) {}
+
+  async createEvent(details: EventDetails): Promise<Event> {
+    const event = Event.create(details, this.clock.now())
+    return this.eventRepository.create(event)
+  }
+}
