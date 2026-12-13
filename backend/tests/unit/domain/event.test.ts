@@ -248,4 +248,12 @@ describe('Event.createBooking', () => {
 
     expect(event.seatsAvailable).toBe(10)
   })
+
+  it('refuses an event that has never been saved', () => {
+    const event = Event.create(buildEventDetails(), FIXED_NOW)
+
+    expect(() => event.createBooking(7, 1, FIXED_NOW)).toThrow(
+      'Cannot book an event that has not been saved',
+    )
+  })
 })
