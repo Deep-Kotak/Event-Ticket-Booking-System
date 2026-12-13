@@ -4,7 +4,7 @@ import { PrismaUserRepository } from '../../../src/infrastructure/prisma/prisma-
 import { runUserRepositoryContract } from '../../support/contracts/user-repository-contract.js'
 import { resetDatabase } from '../../support/reset-database.js'
 
-const prisma = createPrismaClient()
+const prisma = createPrismaClient(process.env.DATABASE_URL!)
 
 beforeEach(async () => {
   await resetDatabase(prisma)
