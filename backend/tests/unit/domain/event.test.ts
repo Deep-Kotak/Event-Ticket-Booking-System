@@ -193,4 +193,12 @@ describe('Event.createBooking', () => {
 
     expect(booking.totalPricePaise).toBe(149850)
   })
+
+  it('accepts tickets exactly equal to seats available', () => {
+    const event = buildSavedEvent({ seatsAvailable: 5 })
+
+    const booking = event.createBooking(7, 5, FIXED_NOW)
+
+    expect(booking.tickets).toBe(5)
+  })
 })
