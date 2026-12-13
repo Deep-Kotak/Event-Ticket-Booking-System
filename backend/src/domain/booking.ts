@@ -61,6 +61,23 @@ export class Booking {
     eventStartsAt: Date,
     now: Date,
   ): Booking {
+    this.assertCanCancel(requestingUserId, eventStartsAt, now)
+    return new Booking(
+      this.id,
+      this.userId,
+      this.eventId,
+      this.tickets,
+      this.totalPricePaise,
+      'CANCELLED',
+      this.bookedAt,
+    )
+  }
+
+  private assertCanCancel(
+    requestingUserId: number,
+    eventStartsAt: Date,
+    now: Date,
+  ): void {
     if (requestingUserId !== this.userId) {
       throw new NotBookingOwner(
         `User ${requestingUserId} cannot cancel booking ${this.id} owned by user ${this.userId}`,
@@ -76,14 +93,5 @@ export class Booking {
         'Cannot cancel a booking after the event has started',
       )
     }
-    return new Booking(
-      this.id,
-      this.userId,
-      this.eventId,
-      this.tickets,
-      this.totalPricePaise,
-      'CANCELLED',
-      this.bookedAt,
-    )
   }
 }
