@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { Event, type Category } from '../../../src/domain/event.js'
 import {
   EventAlreadyStarted,
+  InsufficientSeats,
   InvalidEventDetails,
   InvalidSeatCount,
   InvalidTicketCount,
@@ -213,4 +214,12 @@ describe('Event.createBooking', () => {
       )
     },
   )
+
+  it('rejects more tickets than seats available', () => {
+    const event = buildSavedEvent({ seatsAvailable: 3 })
+
+    expect(() => event.createBooking(7, 4, FIXED_NOW)).toThrow(
+      InsufficientSeats,
+    )
+  })
 })
