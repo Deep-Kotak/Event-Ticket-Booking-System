@@ -13,6 +13,8 @@ export function createBookingRouter(
   const authenticate = requireAuth(tokenService)
 
   router.post('/events/:id/book', authenticate, controller.book)
+  router.get('/bookings/me', authenticate, controller.listMyBookings)
+  router.post('/bookings/:id/cancel', authenticate, controller.cancelBooking)
 
   return router
 }
