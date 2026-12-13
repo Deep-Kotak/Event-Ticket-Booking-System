@@ -255,6 +255,18 @@ used by both create and update (all tests still green).
 **Response:** Verified `main` has PR #11 merged, created `feature/frontend-foundation`, updated AI attribution trailers in `primary_rules.md`, Clean Code `SKILL.md`, and `docs/adr/005-testing-and-workflow.md`, installed `react-router`, configured `src/test-setup.ts`, and implemented all Module 10 utilities, API client, auth context/guard, UI components, pages, and routes test-first (separate RED and GREEN commits). Final checks: frontend `build` pass, `test` 22/22 pass (7 files), `test:coverage` 83.23% lines / 81.57% branches; backend `test:unit` 85/85 pass (6 files); manual browser smoke check 6/6 passed.
 **My action:** Pending PR review.
 
+---
+
+## Module 11: Frontend features
+
+### P1 — Module 11 brief (Google Antigravity)
+> You are the developer for the Event Ticket Booking System, an Incubyte TDD kata. I am the reviewer. Work only on Module 11: Frontend Features. Do not start any other module.
+
+(Implemented using Google Antigravity. The full brief — pre-checks, `utcIsoToIstInput`, `types/api.ts`, `events-api.ts`, `bookings-api.ts`, `EventCard`, `BookTicketsForm`, `EventFilters`, `EventsPage`, `BookingCard`, `MyBookingsPage`, `EventForm`, `AddSeatsForm`, `AdminEventsPage`, all 7 TDD behaviors, manual end-to-end check on desktop & mobile, and PR requirements — is preserved unedited in `prompts/`.)
+
+**Response:** Verified `main` has PR #12 merged, created `feature/frontend-features`, and implemented `utcIsoToIstInput`, event & booking API types/clients, `EventCard`, `BookTicketsForm`, `EventFilters`, `EventsPage`, `BookingCard`, `MyBookingsPage`, `EventForm`, `AddSeatsForm`, and `AdminEventsPage` test-first with separate RED and GREEN commits. Final checks: frontend `build` pass, `test` 38/38 pass (13 files), `test:coverage` 78.21% lines / 73.07% branches; backend `test:unit` 85/85 pass (6 files); manual browser verification 15/15 steps passed (including 375px mobile width).
+**My action:** Pending PR review.
+
 
 
 
