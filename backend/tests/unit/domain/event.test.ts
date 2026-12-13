@@ -185,4 +185,12 @@ describe('Event.createBooking', () => {
     expect(booking.status).toBe('CONFIRMED')
     expect(booking.bookedAt).toBe(FIXED_NOW)
   })
+
+  it('sets totalPricePaise to ticket price x tickets', () => {
+    const event = buildSavedEvent({ ticketPricePaise: 49950 })
+
+    const booking = event.createBooking(7, 3, FIXED_NOW)
+
+    expect(booking.totalPricePaise).toBe(149850)
+  })
 })
