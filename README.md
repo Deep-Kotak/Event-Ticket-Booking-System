@@ -246,14 +246,6 @@ Decision and prompt logs are recorded in [PROMPTS.md](PROMPTS.md), and raw sessi
 
 ---
 
-## Deployment
-
-- **Backend**: Render – Live.
-- **Frontend**: Vercel – Pending.
-- Production end-to-end workflow and database seeding are not yet verified.
-
----
-
 ## License
 
 There is currently no root `LICENSE` file in this repository.
