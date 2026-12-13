@@ -85,4 +85,19 @@ describe('runSeed', () => {
     expect(await prisma.user.count()).toBe(2)
     expect(await prisma.event.count()).toBe(6)
   })
+
+  it('leaves an existing admin password unchanged', async () => {
+    const originalHash = 'existing-custom-bcrypt-hash'
+    await userRepository.create({
+      name: 'Existing Admin',
+      email: 'admin@example.com',
+      passwordHash: originalHash,
+      role: 'ADMIN',
+    })
+
+    await runTestSeed()
+
+    const admin = await userRepository.findByEmail('admin@example.com')
+    expect(admin?.passwordHash).toBe(originalHash)
+  })
 })
