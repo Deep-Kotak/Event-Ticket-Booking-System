@@ -25,6 +25,10 @@ export function toEvent(row: EventRow): Event {
   })
 }
 
+export function paiseToDecimal(paise: number): Prisma.Decimal {
+  return new Prisma.Decimal(paise).div(100)
+}
+
 export function toEventData(event: Event) {
   return {
     code: event.code,
@@ -32,7 +36,7 @@ export function toEventData(event: Event) {
     venue: event.venue,
     category: event.category,
     startsAt: event.startsAt,
-    ticketPrice: new Prisma.Decimal(event.ticketPricePaise).div(100),
+    ticketPrice: paiseToDecimal(event.ticketPricePaise),
     seatsAvailable: event.seatsAvailable,
   }
 }
