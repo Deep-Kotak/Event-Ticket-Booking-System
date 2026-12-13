@@ -229,6 +229,21 @@ used by both create and update (all tests still green).
 **Response:** Verified `main` has PR #9 merged, created `feature/my-bookings-cancellation`, and implemented `BookingService.listMyBookings`/`cancelBooking` (3 new unit tests), `BookingRepository` contract (`findById`, `findForUser` ordered newest first, `cancelAndReleaseSeats`) against `InMemoryBookingRepository` and `PrismaBookingRepository` (transactional conditional `CONFIRMED` -> `CANCELLED` update + seat restoration), double-cancel concurrency race test (`Promise.allSettled`, 1 fulfilled / 1 `BookingAlreadyCancelled` / seats restored once), and `GET /api/bookings/me` + `POST /api/bookings/:id/cancel` (8 API tests). Final checks: `typecheck` pass, `build` pass, `test:unit` 85/85 pass (6 files), `test:db` 79/79 pass (11 files), `test:coverage` 164/164 pass (17 files, 95.82% lines, 89.32% branches).
 **My action:** Pending PR review.
 
+---
+
+## Module 9: Seed data
+
+### P1 — Module 9 decisions and brief
+> I approve both Module 9 design decisions:
+> 1. Demo user credentials must come from DEMO_USER_EMAIL, DEMO_USER_PASSWORD and DEMO_USER_NAME environment variables.
+> 2. Create exactly one sold-out sample event with seatsAvailable = 0.
+
+(The full Module 9 brief — `src/infrastructure/prisma/seed.ts` (`runSeed`), 6 fictional sample events across all four categories at 19:00 IST / 13:30 UTC, `prisma/seed.ts` Zod-validated entry, `tsconfig`/`package.json`/`.env.example` config, and `seed.test.ts` — is preserved unedited in `prompts/`.)
+
+**Response:** Verified `main` has PR #10 merged, created `feature/seed-data`, committed TypeScript build config, `db:migrate`/`db:seed` scripts, and `.env.example` updates, and implemented `runSeed` (`src/infrastructure/prisma/seed.ts`) + thin entry (`prisma/seed.ts`) test-first (`seed.test.ts`, 4 tests). Ran `npm run db:seed` twice against the dev database: Run 1 `{ usersCreated: 2, eventsCreated: 6 }`, Run 2 `{ usersCreated: 0, eventsCreated: 0 }`. Updated `CLAUDE.md`. Final checks: `typecheck` pass, `build` pass, `test:unit` 85/85 pass (6 files), `test:db` 83/83 pass (12 files), `test:coverage` 168/168 pass (18 files, 96.09% lines, 89.56% branches, `seed.ts` 100%).
+**My action:** Pending PR review.
+
+
 
 
 
