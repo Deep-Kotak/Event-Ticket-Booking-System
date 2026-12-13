@@ -54,4 +54,19 @@ describe('EventService.updateEvent', () => {
       eventService.updateEvent(999, buildEventDetails()),
     ).rejects.toThrow(EventNotFound)
   })
+
+  it('rejects a code used by another event', async () => {
+    const { eventService } = createEventService()
+    await eventService.createEvent(buildEventDetails({ code: 'CONC-2027-01' }))
+    const second = await eventService.createEvent(
+      buildEventDetails({ code: 'CONC-2027-02' }),
+    )
+
+    await expect(
+      eventService.updateEvent(
+        second.id!,
+        buildEventDetails({ code: 'CONC-2027-01' }),
+      ),
+    ).rejects.toThrow(DuplicateEventCode)
+  })
 })
