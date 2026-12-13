@@ -139,3 +139,18 @@ used by both create and update (all tests still green).
 **Response:** Verified `main` has PR #2 merged, created `feature/booking-creation-rules`, confirmed `typecheck` and `test:unit` (24/24) pass, and drove all 9 behaviors test-first. Added `InvalidTicketCount` and `InsufficientSeats` to `errors.ts`, `Booking` (`BookingStatus`, `Booking.create`) in `booking.ts`, `Event.createBooking` in `event.ts`, and `buildSavedEvent` in `builders.ts`, plus a `refactor:` commit extracting `assertCanBook` to keep `createBooking` concise. Four tests (price snapshot, exact seats boundary, sold-out event, and in-memory immutability) passed immediately at RED as expected and were committed as `test:` without faking failures. Final checks: `typecheck` pass, `test:unit` 36/36 pass, `test:coverage` 39/39 pass with 100% coverage in `src/domain`.
 **My action:** Pending PR review.
 
+---
+
+## Module 3: Booking cancellation rules
+
+### P1 — Module 3 brief
+> # Module 3: Booking Cancellation Rules (Slice 3, Domain Only)
+> Follow `CLAUDE.md`, `primary_rules.md`, both project skills, and `docs/adr/002`, `docs/adr/005`.
+> Work only on Module 3. Do not expand the scope.
+
+(The full brief — pre-checks, domain-only scope, exact design for `errors.ts`, `booking.ts`, `builders.ts`, the 5 behaviors in `booking.test.ts`, TDD/refactor/attribution rules, and PR requirements — is preserved unedited in `prompts/`.)
+
+**Response:** Verified `main` has PR #3 and PR #4 merged, created `feature/booking-cancellation-rules`, confirmed `typecheck` and `test:unit` (36/36) pass, and drove all 5 behaviors test-first with genuine RED failures for every behavior. Added `NotBookingOwner` and `BookingAlreadyCancelled` to `errors.ts`, `Booking.fromPersistence` and `Booking.cancel` in `booking.ts`, `buildSavedBooking` in `builders.ts`, and `booking.test.ts` (6 tests), plus one `refactor:` commit extracting `assertCanCancel`. Final checks: `typecheck` pass, `test:unit` 42/42 pass (2 files), `test:coverage` 45/45 pass (3 files) with 100% coverage in `src/domain`.
+**My action:** Pending PR review.
+
+
