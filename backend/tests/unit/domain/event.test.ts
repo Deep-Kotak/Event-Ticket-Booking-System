@@ -230,4 +230,14 @@ describe('Event.createBooking', () => {
       InsufficientSeats,
     )
   })
+
+  it.each([
+    { label: 'at the start time', offsetMs: 0 },
+    { label: 'after the start time', offsetMs: 1000 },
+  ])('rejects booking $label', ({ offsetMs }) => {
+    const event = buildSavedEvent()
+    const now = new Date(event.startsAt.getTime() + offsetMs)
+
+    expect(() => event.createBooking(7, 1, now)).toThrow(EventAlreadyStarted)
+  })
 })
