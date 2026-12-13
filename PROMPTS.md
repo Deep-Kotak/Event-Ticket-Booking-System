@@ -198,6 +198,22 @@ used by both create and update (all tests still green).
 **Response:** Verified `main` has PR #7 merged, created `feature/event-browsing`, and implemented `EventService.listUpcoming`/`searchEvents`, `EventRepository.search` in both `InMemoryEventRepository` and `PrismaEventRepository` (using `paiseToDecimal` and case-insensitive `contains`), `searchQuerySchema` (handling empty strings and range refinements), and authenticated `GET /api/events` and `GET /api/events/search` routes. Final checks: `typecheck` pass, `build` pass, `test:unit` 74/74 pass (5 files), `test:db` 55/55 pass (9 files), `test:coverage` 129/129 pass (14 files, 95.3% lines, 88.88% branches).
 **My action:** Pending PR review.
 
+---
+
+## Module 7: Booking tickets
+
+### P1 — Module 7 decisions and brief
+> I approve both Module 7 design decisions:
+> 1. InMemoryBookingRepository will share the InMemoryEventRepository's event data and handle seat reservation consistently.
+> 2. The successful booking API response will be 201:
+>    { booking: { id, userId, eventId, tickets, totalPricePaise, status, bookedAt } }
+
+(The full Module 7 brief — `BookingRepository.createWithSeatReservation`, `BookingService.bookTickets`, `toBooking`/`toBookingData`, transactional conditional seat decrement in `PrismaBookingRepository`, `bookBodySchema`, `BookingController`, `POST /api/events/:id/book`, concurrent reservation test, and API tests — is preserved unedited in `prompts/`.)
+
+**Response:** Verified `main` has PR #8 merged, created `feature/ticket-booking`, and implemented `BookingService.bookTickets` (2 unit tests), `BookingRepository` contract against `InMemoryBookingRepository` (sharing `InMemoryEventRepository`) and `PrismaBookingRepository` (atomic conditional `updateMany` + `booking.create` inside `prisma.$transaction`), `toBooking`/`toBookingData` mappers, concurrent reservation race test (`Promise.allSettled`, 1 fulfilled / 1 `InsufficientSeats` / 0 seats left), and `POST /api/events/:id/book` (7 API tests). Final checks: `typecheck` pass, `build` pass, `test:unit` 78/78 pass (6 files), `test:db` 66/66 pass (10 files), `test:coverage` 144/144 pass (16 files, 95.72% lines, 89.41% branches).
+**My action:** Pending PR review.
+
+
 
 
 
