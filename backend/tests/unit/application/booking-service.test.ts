@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { EventNotFound } from '../../../src/application/errors.js'
+import {
+  BookingNotFound,
+  EventNotFound,
+} from '../../../src/application/errors.js'
 import { BookingService } from '../../../src/application/services/booking-service.js'
 import { Event } from '../../../src/domain/event.js'
 import { FIXED_NOW, buildEventDetails } from '../../support/builders.js'
@@ -76,5 +79,15 @@ describe('BookingService.listMyBookings', () => {
         },
       },
     ])
+  })
+})
+
+describe('BookingService.cancelBooking', () => {
+  it('rejects an unknown booking', async () => {
+    const { bookingService } = createBookingService()
+
+    await expect(bookingService.cancelBooking(7, 999)).rejects.toThrow(
+      BookingNotFound,
+    )
   })
 })
