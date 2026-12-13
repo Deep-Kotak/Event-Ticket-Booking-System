@@ -48,4 +48,17 @@ describe('AuthService.register', () => {
 
     expect(user.email).toBe('alice@example.com')
   })
+
+  it('ignores a role in the input', async () => {
+    const { authService } = createAuthService()
+
+    const user = await authService.register({
+      name: 'Alice',
+      email: 'alice@example.com',
+      password: 'password123',
+      role: 'ADMIN',
+    } as Parameters<typeof authService.register>[0])
+
+    expect(user.role).toBe('USER')
+  })
 })
