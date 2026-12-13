@@ -36,4 +36,16 @@ describe('AuthService.register', () => {
     const saved = await userRepository.findByEmail('alice@example.com')
     expect(saved?.passwordHash).toBe('hashed:password123')
   })
+
+  it('normalizes the email', async () => {
+    const { authService } = createAuthService()
+
+    const user = await authService.register({
+      name: 'Alice',
+      email: '  Alice@Example.COM  ',
+      password: 'password123',
+    })
+
+    expect(user.email).toBe('alice@example.com')
+  })
 })
