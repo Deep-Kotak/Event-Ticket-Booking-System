@@ -2,10 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { Event, type Category } from '../../../src/domain/event.js'
 import {
   EventAlreadyStarted,
+  InsufficientSeats,
   InvalidEventDetails,
   InvalidSeatCount,
+  InvalidTicketCount,
 } from '../../../src/domain/errors.js'
-import { FIXED_NOW, buildEventDetails } from '../../support/builders.js'
+import {
+  FIXED_NOW,
+  buildEventDetails,
+  buildSavedEvent,
+} from '../../support/builders.js'
 
 describe('Event.create', () => {
   it('creates an event from valid details', () => {
@@ -165,5 +171,89 @@ describe('Event.addSeats', () => {
     const afterStart = new Date(event.startsAt.getTime() + 1000)
 
     expect(() => event.addSeats(10, afterStart)).toThrow(EventAlreadyStarted)
+  })
+})
+
+describe('Event.createBooking', () => {
+  it('creates a CONFIRMED booking with the user, event id, tickets and bookedAt = now', () => {
+    const event = buildSavedEvent({ id: 12 })
+
+    const booking = event.createBooking(7, 2, FIXED_NOW)
+
+    expect(booking.id).toBeNull()
+    expect(booking.userId).toBe(7)
+    expect(booking.eventId).toBe(12)
+    expect(booking.tickets).toBe(2)
+    expect(booking.status).toBe('CONFIRMED')
+    expect(booking.bookedAt).toBe(FIXED_NOW)
+  })
+
+  it('sets totalPricePaise to ticket price x tickets', () => {
+    const event = buildSavedEvent({ ticketPricePaise: 49950 })
+
+    const booking = event.createBooking(7, 3, FIXED_NOW)
+
+    expect(booking.totalPricePaise).toBe(149850)
+  })
+
+  it('accepts tickets exactly equal to seats available', () => {
+    const event = buildSavedEvent({ seatsAvailable: 5 })
+
+    const booking = event.createBooking(7, 5, FIXED_NOW)
+
+    expect(booking.tickets).toBe(5)
+  })
+
+  it.each([{ tickets: 0 }, { tickets: -1 }, { tickets: 2.5 }])(
+    'rejects $tickets tickets',
+    ({ tickets }) => {
+      const event = buildSavedEvent()
+
+      expect(() => event.createBooking(7, tickets, FIXED_NOW)).toThrow(
+        InvalidTicketCount,
+      )
+    },
+  )
+
+  it('rejects more tickets than seats available', () => {
+    const event = buildSavedEvent({ seatsAvailable: 3 })
+
+    expect(() => event.createBooking(7, 4, FIXED_NOW)).toThrow(
+      InsufficientSeats,
+    )
+  })
+
+  it('rejects booking a sold-out event', () => {
+    const event = buildSavedEvent({ seatsAvailable: 0 })
+
+    expect(() => event.createBooking(7, 1, FIXED_NOW)).toThrow(
+      InsufficientSeats,
+    )
+  })
+
+  it.each([
+    { label: 'at the start time', offsetMs: 0 },
+    { label: 'after the start time', offsetMs: 1000 },
+  ])('rejects booking $label', ({ offsetMs }) => {
+    const event = buildSavedEvent()
+    const now = new Date(event.startsAt.getTime() + offsetMs)
+
+    expect(() => event.createBooking(7, 1, now)).toThrow(EventAlreadyStarted)
+  })
+
+  it('does not change the event seatsAvailable', () => {
+    const event = buildSavedEvent({ seatsAvailable: 10 })
+
+    event.createBooking(7, 4, FIXED_NOW)
+
+    expect(event.seatsAvailable).toBe(10)
+  })
+
+  it('refuses an event that has never been saved', () => {
+    const event = Event.create(buildEventDetails(), FIXED_NOW)
+
+    expect(() => event.createBooking(7, 1, FIXED_NOW)).toThrow(
+      'Cannot book an event that has not been saved',
+    )
   })
 })

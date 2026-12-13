@@ -1,7 +1,10 @@
+import { Booking } from './booking.js'
 import {
   EventAlreadyStarted,
+  InsufficientSeats,
   InvalidEventDetails,
   InvalidSeatCount,
+  InvalidTicketCount,
 } from './errors.js'
 
 export type Category = 'CONCERT' | 'CONFERENCE' | 'SPORTS' | 'THEATRE'
@@ -106,6 +109,39 @@ export class Event {
       this.ticketPricePaise,
       this.seatsAvailable + seats,
     )
+  }
+
+  createBooking(userId: number, tickets: number, now: Date): Booking {
+    const eventId = this.assertCanBook(tickets, now)
+    return Booking.create({
+      userId,
+      eventId,
+      tickets,
+      ticketPricePaise: this.ticketPricePaise,
+      bookedAt: now,
+    })
+  }
+
+  private assertCanBook(tickets: number, now: Date): number {
+    if (this.id === null) {
+      throw new Error('Cannot book an event that has not been saved')
+    }
+    if (!Number.isInteger(tickets) || tickets < 1) {
+      throw new InvalidTicketCount(
+        'Ticket count must be a whole number of at least 1',
+      )
+    }
+    if (tickets > this.seatsAvailable) {
+      throw new InsufficientSeats(
+        `Only ${this.seatsAvailable} seats left for event ${this.code}`,
+      )
+    }
+    if (this.hasStarted(now)) {
+      throw new EventAlreadyStarted(
+        'Cannot book an event that has already started',
+      )
+    }
+    return this.id
   }
 
   // Validates and normalizes event details, returning a copy with the code
