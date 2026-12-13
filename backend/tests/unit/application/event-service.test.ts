@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { EventNotFound } from '../../../src/application/errors.js'
+import {
+  EventHasBookings,
+  EventNotFound,
+} from '../../../src/application/errors.js'
 import { EventService } from '../../../src/application/services/event-service.js'
 import { DuplicateEventCode } from '../../../src/domain/errors.js'
 import { FIXED_NOW, buildEventDetails } from '../../support/builders.js'
@@ -82,5 +85,17 @@ describe('EventService.updateEvent', () => {
     )
 
     expect(updated.name).toBe('Renamed')
+  })
+})
+
+describe('EventService.deleteEvent', () => {
+  it('rejects an event that has bookings', async () => {
+    const { eventService, bookingRepository } = createEventService()
+    const created = await eventService.createEvent(buildEventDetails())
+    bookingRepository.addForEvent(created.id!)
+
+    await expect(eventService.deleteEvent(created.id!)).rejects.toThrow(
+      EventHasBookings,
+    )
   })
 })
