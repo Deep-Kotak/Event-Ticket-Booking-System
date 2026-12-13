@@ -21,15 +21,20 @@ export class AuthService {
     email: string
     password: string
   }): Promise<PublicUser> {
+    const email = normalizeEmail(input.email)
     const passwordHash = await this.passwordHasher.hash(input.password)
     const user = await this.userRepository.create({
       name: input.name,
-      email: input.email,
+      email,
       passwordHash,
       role: 'USER',
     })
     return toPublicUser(user)
   }
+}
+
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase()
 }
 
 function toPublicUser(user: UserRecord): PublicUser {
