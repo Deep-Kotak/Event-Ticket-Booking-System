@@ -222,4 +222,12 @@ describe('Event.createBooking', () => {
       InsufficientSeats,
     )
   })
+
+  it('rejects booking a sold-out event', () => {
+    const event = buildSavedEvent({ seatsAvailable: 0 })
+
+    expect(() => event.createBooking(7, 1, FIXED_NOW)).toThrow(
+      InsufficientSeats,
+    )
+  })
 })
