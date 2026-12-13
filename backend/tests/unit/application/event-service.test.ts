@@ -114,4 +114,15 @@ describe('EventService.addSeats', () => {
       EventNotFound,
     )
   })
+
+  it('returns the event with increased seats', async () => {
+    const { eventService } = createEventService()
+    const created = await eventService.createEvent(
+      buildEventDetails({ seatsAvailable: 50 }),
+    )
+
+    const updated = await eventService.addSeats(created.id!, 25)
+
+    expect(updated.seatsAvailable).toBe(75)
+  })
 })
