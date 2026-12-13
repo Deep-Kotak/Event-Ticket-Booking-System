@@ -26,7 +26,9 @@ automatically.
 - `npm run dev` — build and start the backend server
 - `npm run typecheck` — type-check with `tsc`, no emit
 - `npm run prisma:generate` — generate the Prisma client into `generated/`
+- `npm run db:migrate` — apply migrations to the configured database (`prisma migrate deploy`)
 - `npm run db:migrate:test` — apply migrations to the test database (loads `.env.test`)
+- `npm run db:seed` — build and seed the admin, demo user, and sample events (loads `.env`)
 - `npm run test:unit` — fast unit tests, no database
 - `npm run test:db` — migrate the test database, then run integration and API tests
 - `npm test` — unit tests, then database tests
