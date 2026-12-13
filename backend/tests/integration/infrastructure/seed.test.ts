@@ -75,4 +75,14 @@ describe('runSeed', () => {
     const soldOut = events.filter((event) => event.seatsAvailable === 0)
     expect(soldOut).toHaveLength(1)
   })
+
+  it('creates no duplicates on a second run and reports 0 created', async () => {
+    await runTestSeed()
+
+    const secondSummary = await runTestSeed()
+
+    expect(secondSummary).toEqual({ usersCreated: 0, eventsCreated: 0 })
+    expect(await prisma.user.count()).toBe(2)
+    expect(await prisma.event.count()).toBe(6)
+  })
 })
