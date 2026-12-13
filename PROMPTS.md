@@ -165,5 +165,27 @@ used by both create and update (all tests still green).
 **Response:** Verified `main` has PR #5 merged and `.env`/`.env.test` have 64-char `JWT_SECRET`s, installed each dependency in its own commit, added `tsconfig.build.json` and `build`/`start`/`dev` scripts, and built `AuthService`, `UserRepository` contract + `InMemoryUserRepository` + `PrismaUserRepository` (matching Prisma 7 `@prisma/adapter-pg` P2002 `constraint.index`), `BcryptPasswordHasher`, `JwtTokenService`, `config.ts`, `container.ts`, `app.ts`, `server.ts`, auth routes/controller/schemas, and `errorHandler` test-first. Updated `CLAUDE.md` with the new run commands and verified `POST /api/auth/register` and `/login` against a live server. Final checks: `typecheck` pass, `build` pass, `test:unit` 53/53 pass (4 files), `test:db` 18/18 pass (5 files), `test:coverage` 71/71 pass (94.59% lines, 85.86% branches).
 **My action:** Pending PR review.
 
+---
+
+## Module 5: Event management
+
+### P1 — Pre-Module 5 decisions and pre-check
+> Before starting Module 5 implementation, confirm these approved design decisions:
+> 1. AUTHENTICATION_REQUIRED (401) and ADMIN_REQUIRED (403).
+> 2. BookingRepository initially contains only existsForEvent(eventId).
+> 3. The foreign-key deletion case is tested only against Prisma.
+
+**Response:** Confirmed all three design decisions, updated `main` (PR #6 merged), created `feature/event-management`, and verified `typecheck`, `test:unit` (53/53), and `test:db` (18/18) passed before writing any code.
+**My action:** Accepted.
+
+### P2 — Module 5 brief
+> Module 5: Event Management (Slice 5) plus requireAuth and requireAdmin. Follow CLAUDE.md, primary_rules.md, both project skills and docs/adr/002, 003, 005. Work only on this module. Windows-compatible scripts only.
+
+(The full brief — `Clock`, `EventRepository`, `BookingRepository`, `EventService`, `DuplicateEventCode`, `EventNotFound`, `EventHasBookings`, `AuthenticationRequired`, `AdminRequired`, `SystemClock`, Prisma mappers/repositories, `requireAuth`, `requireAdmin`, event routes/controller/schemas, and all 29 behaviors — is preserved unedited in `prompts/`.)
+
+**Response:** Implemented `EventService` (9 unit tests), `EventRepository` contract against `InMemoryEventRepository` and `PrismaEventRepository` (with exact Decimal/paise mappers, UTC `startsAt` round-trip, and P2003 FK translation), `PrismaBookingRepository.existsForEvent`, `SystemClock`, `requireAuth`/`requireAdmin`, event HTTP schemas/controller/routes, and `container.ts`/`app.ts` wiring. Final checks: `typecheck` pass, `build` pass, `test:unit` 65/65 pass (5 files), `test:db` 40/40 pass (8 files), `test:coverage` 105/105 pass (13 files, 94.7% lines, 86.56% branches).
+**My action:** Pending PR review.
+
+
 
 
