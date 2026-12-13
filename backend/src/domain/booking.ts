@@ -49,4 +49,20 @@ export class Booking {
       record.bookedAt,
     )
   }
+
+  cancel(
+    _requestingUserId: number,
+    _eventStartsAt: Date,
+    _now: Date,
+  ): Booking {
+    return new Booking(
+      this.id,
+      this.userId,
+      this.eventId,
+      this.tickets,
+      this.totalPricePaise,
+      'CANCELLED',
+      this.bookedAt,
+    )
+  }
 }
