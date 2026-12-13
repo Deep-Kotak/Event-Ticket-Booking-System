@@ -98,4 +98,10 @@ describe('EventService.deleteEvent', () => {
       EventHasBookings,
     )
   })
+
+  it('rejects an unknown event', async () => {
+    const { eventService } = createEventService()
+
+    await expect(eventService.deleteEvent(999)).rejects.toThrow(EventNotFound)
+  })
 })
