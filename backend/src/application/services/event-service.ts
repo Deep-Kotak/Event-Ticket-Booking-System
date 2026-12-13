@@ -2,7 +2,7 @@ import { DuplicateEventCode } from '../../domain/errors.js'
 import { Event, type EventDetails } from '../../domain/event.js'
 import type { BookingRepository } from '../booking-repository.js'
 import type { Clock } from '../clock.js'
-import { EventNotFound } from '../errors.js'
+import { EventHasBookings, EventNotFound } from '../errors.js'
 import type { EventRepository } from '../event-repository.js'
 
 export class EventService {
@@ -32,5 +32,17 @@ export class EventService {
       throw new DuplicateEventCode(updated.code)
     }
     return this.eventRepository.update(updated)
+  }
+
+  async deleteEvent(id: number): Promise<void> {
+    const event = await this.eventRepository.findById(id)
+    if (!event) {
+      throw new EventNotFound(id)
+    }
+    const hasBookings = await this.bookingRepository.existsForEvent(id)
+    if (hasBookings) {
+      throw new EventHasBookings(id)
+    }
+    await this.eventRepository.delete(id)
   }
 }
