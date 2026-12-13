@@ -186,6 +186,19 @@ used by both create and update (all tests still green).
 **Response:** Implemented `EventService` (9 unit tests), `EventRepository` contract against `InMemoryEventRepository` and `PrismaEventRepository` (with exact Decimal/paise mappers, UTC `startsAt` round-trip, and P2003 FK translation), `PrismaBookingRepository.existsForEvent`, `SystemClock`, `requireAuth`/`requireAdmin`, event HTTP schemas/controller/routes, and `container.ts`/`app.ts` wiring. Final checks: `typecheck` pass, `build` pass, `test:unit` 65/65 pass (5 files), `test:db` 40/40 pass (8 files), `test:coverage` 105/105 pass (13 files, 94.7% lines, 86.56% branches).
 **My action:** Pending PR review.
 
+---
+
+## Module 6: Event browsing
+
+### P1 — Module 6 brief
+> Module 6: Event Browsing (Slice 6). Follow CLAUDE.md, primary_rules.md, both project skills and docs/adr/002, 003, 005. Work only on this module. Windows-compatible scripts only. No new dependencies.
+
+(The full brief — `EventSearchCriteria`, `EventRepository.search`, `EventService.listUpcoming` / `searchEvents`, `PrismaEventRepository.search`, `searchQuerySchema`, `GET /api/events` & `GET /api/events/search`, and all 13 behaviors — is preserved unedited in `prompts/`.)
+
+**Response:** Verified `main` has PR #7 merged, created `feature/event-browsing`, and implemented `EventService.listUpcoming`/`searchEvents`, `EventRepository.search` in both `InMemoryEventRepository` and `PrismaEventRepository` (using `paiseToDecimal` and case-insensitive `contains`), `searchQuerySchema` (handling empty strings and range refinements), and authenticated `GET /api/events` and `GET /api/events/search` routes. Final checks: `typecheck` pass, `build` pass, `test:unit` 74/74 pass (5 files), `test:db` 55/55 pass (9 files), `test:coverage` 129/129 pass (14 files, 95.3% lines, 88.88% branches).
+**My action:** Pending PR review.
+
+
 
 
 
