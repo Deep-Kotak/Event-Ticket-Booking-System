@@ -45,4 +45,13 @@ export class EventService {
     }
     await this.eventRepository.delete(id)
   }
+
+  async addSeats(id: number, seats: number): Promise<Event> {
+    const event = await this.eventRepository.findById(id)
+    if (!event) {
+      throw new EventNotFound(id)
+    }
+    event.addSeats(seats, this.clock.now())
+    return this.eventRepository.incrementSeats(id, seats)
+  }
 }
