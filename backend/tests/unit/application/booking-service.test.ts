@@ -50,3 +50,31 @@ describe('BookingService.bookTickets', () => {
     )
   })
 })
+
+describe('BookingService.listMyBookings', () => {
+  it('returns only the user bookings with event summaries', async () => {
+    const { bookingService, eventRepository } = createBookingService()
+    const event = await eventRepository.create(
+      Event.create(
+        buildEventDetails({ code: 'CONC-1', name: 'New Year Concert' }),
+        FIXED_NOW,
+      ),
+    )
+    const userBooking = await bookingService.bookTickets(7, event.id!, 2)
+    await bookingService.bookTickets(8, event.id!, 1)
+
+    const results = await bookingService.listMyBookings(7)
+
+    expect(results).toEqual([
+      {
+        booking: userBooking,
+        event: {
+          id: event.id,
+          code: 'CONC-1',
+          name: 'New Year Concert',
+          startsAt: event.startsAt,
+        },
+      },
+    ])
+  })
+})
