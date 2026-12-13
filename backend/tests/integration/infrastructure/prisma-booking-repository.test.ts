@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import { PrismaBookingRepository } from '../../../src/infrastructure/prisma/prisma-booking-repository.js'
 import { createPrismaClient } from '../../../src/infrastructure/prisma/prisma-client.js'
+import { runBookingRepositoryContract } from '../../support/contracts/booking-repository-contract.js'
 import {
   insertBooking,
   insertEvent,
@@ -38,3 +39,13 @@ describe('PrismaBookingRepository.existsForEvent', () => {
     ).resolves.toBe(false)
   })
 })
+
+runBookingRepositoryContract(() => ({
+  bookingRepository: new PrismaBookingRepository(prisma),
+  insertUser: async () => (await insertUser(prisma)).id,
+  insertEvent: async (overrides) => (await insertEvent(prisma, overrides)).id,
+  seatsOf: async (eventId) => {
+    const row = await prisma.event.findUniqueOrThrow({ where: { id: eventId } })
+    return row.seatsAvailable
+  },
+}))
