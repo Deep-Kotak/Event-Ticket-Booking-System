@@ -1,4 +1,7 @@
-import type { EventRepository } from '../../src/application/event-repository.js'
+import type {
+  EventRepository,
+  EventSearchCriteria,
+} from '../../src/application/event-repository.js'
 import { DuplicateEventCode } from '../../src/domain/errors.js'
 import { Event } from '../../src/domain/event.js'
 
@@ -68,4 +71,56 @@ export class InMemoryEventRepository implements EventRepository {
     this.events[index] = updated
     return updated
   }
+
+  async search(criteria: EventSearchCriteria, now: Date): Promise<Event[]> {
+    return this.events
+      .filter((event) => matchesCriteria(event, criteria, now))
+      .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime() || a.id! - b.id!)
+  }
+}
+
+function matchesCriteria(
+  event: Event,
+  criteria: EventSearchCriteria,
+  now: Date,
+): boolean {
+  if (event.startsAt.getTime() <= now.getTime()) return false
+  if (
+    criteria.name &&
+    !event.name.toLowerCase().includes(criteria.name.toLowerCase())
+  ) {
+    return false
+  }
+  if (
+    criteria.venue &&
+    !event.venue.toLowerCase().includes(criteria.venue.toLowerCase())
+  ) {
+    return false
+  }
+  if (criteria.category && event.category !== criteria.category) return false
+  if (
+    criteria.startsFrom &&
+    event.startsAt.getTime() < criteria.startsFrom.getTime()
+  ) {
+    return false
+  }
+  if (
+    criteria.startsTo &&
+    event.startsAt.getTime() > criteria.startsTo.getTime()
+  ) {
+    return false
+  }
+  if (
+    criteria.minPricePaise !== undefined &&
+    event.ticketPricePaise < criteria.minPricePaise
+  ) {
+    return false
+  }
+  if (
+    criteria.maxPricePaise !== undefined &&
+    event.ticketPricePaise > criteria.maxPricePaise
+  ) {
+    return false
+  }
+  return true
 }

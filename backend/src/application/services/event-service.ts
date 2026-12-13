@@ -54,4 +54,8 @@ export class EventService {
     event.addSeats(seats, this.clock.now())
     return this.eventRepository.incrementSeats(id, seats)
   }
+
+  async listUpcoming(): Promise<Event[]> {
+    return this.eventRepository.search({}, this.clock.now())
+  }
 }

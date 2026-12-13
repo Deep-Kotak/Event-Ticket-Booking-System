@@ -67,4 +67,8 @@ export class PrismaEventRepository implements EventRepository {
     })
     return toEvent(row)
   }
+
+  async search(): Promise<Event[]> {
+    throw new Error('Not implemented')
+  }
 }
