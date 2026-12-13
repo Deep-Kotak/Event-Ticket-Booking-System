@@ -60,4 +60,19 @@ describe('runSeed', () => {
     expect(demoUser?.role).toBe('USER')
     expect(summary.usersCreated).toBe(2)
   })
+
+  it('creates upcoming sample events covering all four categories and one sold-out event', async () => {
+    const summary = await runTestSeed()
+
+    const events = await eventRepository.search({}, FIXED_NOW)
+    expect(summary.eventsCreated).toBe(6)
+    expect(events).toHaveLength(6)
+    expect(events.every((event) => event.startsAt > FIXED_NOW)).toBe(true)
+    const categories = new Set(events.map((event) => event.category))
+    expect(categories).toEqual(
+      new Set(['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE']),
+    )
+    const soldOut = events.filter((event) => event.seatsAvailable === 0)
+    expect(soldOut).toHaveLength(1)
+  })
 })
