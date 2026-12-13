@@ -1,5 +1,6 @@
 import type { Clock } from './application/clock.js'
 import { AuthService } from './application/services/auth-service.js'
+import { BookingService } from './application/services/booking-service.js'
 import { EventService } from './application/services/event-service.js'
 import type { AppConfig } from './config.js'
 import { BcryptPasswordHasher } from './infrastructure/auth/bcrypt-password-hasher.js'
@@ -34,6 +35,11 @@ export function buildContainer(
     bookingRepository,
     clock,
   )
+  const bookingService = new BookingService(
+    eventRepository,
+    bookingRepository,
+    clock,
+  )
 
-  return { prisma, authService, eventService, tokenService }
+  return { prisma, authService, eventService, bookingService, tokenService }
 }
