@@ -122,6 +122,11 @@ export class Event {
         `Only ${this.seatsAvailable} seats left for event ${this.code}`,
       )
     }
+    if (this.hasStarted(now)) {
+      throw new EventAlreadyStarted(
+        'Cannot book an event that has already started',
+      )
+    }
     return Booking.create({
       userId,
       eventId: this.id as number,
