@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { Booking } from '../../../src/domain/booking.js'
 import {
   BookingAlreadyCancelled,
+  EventAlreadyStarted,
   NotBookingOwner,
 } from '../../../src/domain/errors.js'
 import { FIXED_NOW, buildSavedBooking } from '../../support/builders.js'
@@ -62,6 +63,18 @@ describe('Booking.cancel', () => {
 
     expect(() => booking.cancel(10, eventStartsAt, FIXED_NOW)).toThrow(
       BookingAlreadyCancelled,
+    )
+  })
+
+  it.each([
+    { label: 'at the event start', offsetMs: 0 },
+    { label: 'after the event start', offsetMs: 1000 },
+  ])('rejects cancelling $label', ({ offsetMs }) => {
+    const booking = buildSavedBooking()
+    const now = new Date(eventStartsAt.getTime() + offsetMs)
+
+    expect(() => booking.cancel(10, eventStartsAt, now)).toThrow(
+      EventAlreadyStarted,
     )
   })
 })
