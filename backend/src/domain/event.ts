@@ -112,6 +112,9 @@ export class Event {
   }
 
   createBooking(userId: number, tickets: number, now: Date): Booking {
+    if (this.id === null) {
+      throw new Error('Cannot book an event that has not been saved')
+    }
     if (!Number.isInteger(tickets) || tickets < 1) {
       throw new InvalidTicketCount(
         'Ticket count must be a whole number of at least 1',
@@ -129,7 +132,7 @@ export class Event {
     }
     return Booking.create({
       userId,
-      eventId: this.id as number,
+      eventId: this.id,
       tickets,
       ticketPricePaise: this.ticketPricePaise,
       bookedAt: now,
