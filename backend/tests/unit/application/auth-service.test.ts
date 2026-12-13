@@ -14,7 +14,7 @@ function createAuthService() {
     passwordHasher,
     tokenService,
   )
-  return { authService, userRepository }
+  return { authService, userRepository, tokenService }
 }
 
 describe('AuthService.register', () => {
@@ -78,5 +78,33 @@ describe('AuthService.register', () => {
         password: 'password456',
       }),
     ).rejects.toThrow(EmailAlreadyRegistered)
+  })
+})
+
+describe('AuthService.login', () => {
+  it('returns a token and the public user', async () => {
+    const { authService, tokenService } = createAuthService()
+    await authService.register({
+      name: 'Alice',
+      email: 'alice@example.com',
+      password: 'password123',
+    })
+
+    const result = await authService.login({
+      email: 'alice@example.com',
+      password: 'password123',
+    })
+
+    expect(result.user).toEqual({
+      id: 1,
+      name: 'Alice',
+      email: 'alice@example.com',
+      role: 'USER',
+    })
+    expect('passwordHash' in result.user).toBe(false)
+    expect(tokenService.verify(result.token)).toEqual({
+      userId: 1,
+      role: 'USER',
+    })
   })
 })
