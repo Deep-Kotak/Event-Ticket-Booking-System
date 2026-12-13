@@ -149,3 +149,22 @@ describe('EventService.listUpcoming', () => {
     expect(events).toEqual([future])
   })
 })
+
+describe('EventService.searchEvents', () => {
+  it('applies the criteria with the clock time', async () => {
+    const { eventService } = createEventService()
+    const match = await eventService.createEvent(
+      buildEventDetails({ code: 'CONC-1', name: 'Rock Night', category: 'CONCERT' }),
+    )
+    await eventService.createEvent(
+      buildEventDetails({ code: 'CONF-1', name: 'Tech Conf', category: 'CONFERENCE' }),
+    )
+
+    const events = await eventService.searchEvents({
+      name: 'rock',
+      category: 'CONCERT',
+    })
+
+    expect(events).toEqual([match])
+  })
+})
