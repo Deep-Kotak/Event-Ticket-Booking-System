@@ -1,4 +1,4 @@
-import { EmailAlreadyRegistered } from '../errors.js'
+import { EmailAlreadyRegistered, InvalidCredentials } from '../errors.js'
 import type { PasswordHasher } from '../password-hasher.js'
 import type { TokenService } from '../token-service.js'
 import type { Role, UserRecord, UserRepository } from '../user-repository.js'
@@ -35,6 +35,18 @@ export class AuthService {
       role: 'USER',
     })
     return toPublicUser(user)
+  }
+
+  async login(input: {
+    email: string
+    password: string
+  }): Promise<{ token: string; user: PublicUser }> {
+    const user = await this.userRepository.findByEmail(input.email)
+    if (!user) {
+      throw new InvalidCredentials()
+    }
+    const token = this.tokenService.issue({ userId: user.id, role: user.role })
+    return { token, user: toPublicUser(user) }
   }
 }
 
