@@ -1,6 +1,9 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import { Booking } from '../../../src/domain/booking.js'
-import { InsufficientSeats } from '../../../src/domain/errors.js'
+import {
+  BookingAlreadyCancelled,
+  InsufficientSeats,
+} from '../../../src/domain/errors.js'
 import { PrismaBookingRepository } from '../../../src/infrastructure/prisma/prisma-booking-repository.js'
 import { createPrismaClient } from '../../../src/infrastructure/prisma/prisma-client.js'
 import { FIXED_NOW } from '../../support/builders.js'
@@ -113,5 +116,40 @@ describe('PrismaBookingRepository specifics', () => {
     const saved = await repository.createWithSeatReservation(booking)
 
     expect(saved.totalPricePaise).toBe(149850)
+  })
+
+  it('restores seats only once for two simultaneous cancellations', async () => {
+    const user = await insertUser(prisma)
+    const event = await insertEvent(prisma, {
+      seatsAvailable: 10,
+      ticketPricePaise: 49950,
+    })
+    const saved = await repository.createWithSeatReservation(
+      Booking.create({
+        userId: user.id,
+        eventId: event.id,
+        tickets: 3,
+        ticketPricePaise: 49950,
+        bookedAt: FIXED_NOW,
+      }),
+    )
+    const cancelled = saved.cancel(user.id, event.startsAt, FIXED_NOW)
+
+    const results = await Promise.allSettled([
+      repository.cancelAndReleaseSeats(cancelled),
+      repository.cancelAndReleaseSeats(cancelled),
+    ])
+
+    const fulfilled = results.filter((r) => r.status === 'fulfilled')
+    const rejected = results.filter(
+      (r): r is PromiseRejectedResult => r.status === 'rejected',
+    )
+    expect(fulfilled).toHaveLength(1)
+    expect(rejected).toHaveLength(1)
+    expect(rejected[0].reason).toBeInstanceOf(BookingAlreadyCancelled)
+    const updatedEvent = await prisma.event.findUniqueOrThrow({
+      where: { id: event.id },
+    })
+    expect(updatedEvent.seatsAvailable).toBe(10)
   })
 })
