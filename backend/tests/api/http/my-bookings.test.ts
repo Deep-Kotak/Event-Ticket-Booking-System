@@ -70,4 +70,125 @@ describe('GET /api/bookings/me', () => {
       ],
     })
   })
+
+  it('returns 401 AUTHENTICATION_REQUIRED without a token', async () => {
+    const response = await request(app).get('/api/bookings/me')
+
+    expect(response.status).toBe(401)
+    expect(response.body.error.code).toBe('AUTHENTICATION_REQUIRED')
+  })
+})
+
+describe('POST /api/bookings/:id/cancel', () => {
+  it('returns 200 with status CANCELLED and restores the event seats', async () => {
+    const user = await insertUser(container.prisma, { role: 'USER' })
+    const token = tokenFor(user)
+    const event = await insertEvent(container.prisma, { seatsAvailable: 7 })
+    const booking = await insertBooking(container.prisma, {
+      userId: user.id,
+      eventId: event.id,
+      tickets: 3,
+      totalPricePaise: 149850,
+    })
+
+    const response = await request(app)
+      .post(`/api/bookings/${booking.id}/cancel`)
+      .set('Authorization', `Bearer ${token}`)
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({
+      booking: {
+        id: booking.id,
+        userId: user.id,
+        eventId: event.id,
+        tickets: 3,
+        totalPricePaise: 149850,
+        status: 'CANCELLED',
+        bookedAt: booking.bookedAt.toISOString(),
+      },
+    })
+    const updatedEvent = await container.prisma.event.findUniqueOrThrow({
+      where: { id: event.id },
+    })
+    expect(updatedEvent.seatsAvailable).toBe(10)
+  })
+
+  it('returns 403 NOT_BOOKING_OWNER for another user booking', async () => {
+    const owner = await insertUser(container.prisma, { role: 'USER' })
+    const other = await insertUser(container.prisma, { role: 'USER' })
+    const otherToken = tokenFor(other)
+    const event = await insertEvent(container.prisma)
+    const booking = await insertBooking(container.prisma, {
+      userId: owner.id,
+      eventId: event.id,
+    })
+
+    const response = await request(app)
+      .post(`/api/bookings/${booking.id}/cancel`)
+      .set('Authorization', `Bearer ${otherToken}`)
+
+    expect(response.status).toBe(403)
+    expect(response.body.error.code).toBe('NOT_BOOKING_OWNER')
+  })
+
+  it('returns 409 BOOKING_ALREADY_CANCELLED for a cancelled booking', async () => {
+    const user = await insertUser(container.prisma, { role: 'USER' })
+    const token = tokenFor(user)
+    const event = await insertEvent(container.prisma)
+    const booking = await insertBooking(container.prisma, {
+      userId: user.id,
+      eventId: event.id,
+      status: 'CANCELLED',
+    })
+
+    const response = await request(app)
+      .post(`/api/bookings/${booking.id}/cancel`)
+      .set('Authorization', `Bearer ${token}`)
+
+    expect(response.status).toBe(409)
+    expect(response.body.error.code).toBe('BOOKING_ALREADY_CANCELLED')
+  })
+
+  it('returns 409 EVENT_ALREADY_STARTED when the event has started', async () => {
+    const user = await insertUser(container.prisma, { role: 'USER' })
+    const token = tokenFor(user)
+    const startedEvent = await insertEvent(container.prisma, {
+      startsAt: new Date(FIXED_NOW.getTime() - 1000),
+    })
+    const booking = await insertBooking(container.prisma, {
+      userId: user.id,
+      eventId: startedEvent.id,
+    })
+
+    const response = await request(app)
+      .post(`/api/bookings/${booking.id}/cancel`)
+      .set('Authorization', `Bearer ${token}`)
+
+    expect(response.status).toBe(409)
+    expect(response.body.error.code).toBe('EVENT_ALREADY_STARTED')
+  })
+
+  it('returns 404 BOOKING_NOT_FOUND for an unknown id', async () => {
+    const user = await insertUser(container.prisma, { role: 'USER' })
+    const token = tokenFor(user)
+
+    const response = await request(app)
+      .post('/api/bookings/9999/cancel')
+      .set('Authorization', `Bearer ${token}`)
+
+    expect(response.status).toBe(404)
+    expect(response.body.error.code).toBe('BOOKING_NOT_FOUND')
+  })
+
+  it('returns 400 VALIDATION_ERROR for a non-numeric id', async () => {
+    const user = await insertUser(container.prisma, { role: 'USER' })
+    const token = tokenFor(user)
+
+    const response = await request(app)
+      .post('/api/bookings/abc/cancel')
+      .set('Authorization', `Bearer ${token}`)
+
+    expect(response.status).toBe(400)
+    expect(response.body.error.code).toBe('VALIDATION_ERROR')
+  })
 })
