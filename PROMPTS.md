@@ -112,3 +112,30 @@ behavior passed legitimately at red.
 Once update needed create's checks, a separate behavior-preserving refactor
 commit moved the normalization and validation into a private static `validate`
 used by both create and update (all tests still green).
+
+---
+
+## Module 2: Booking creation rules
+
+### P1 — Pre-Module 2 working agreement
+> Before starting Module 2:
+>
+> 1. Read and understand CLAUDE.md, primary_rules.md, both project skills, docs/adr/002 and docs/adr/005.
+> 2. Treat these files as the project's authoritative working agreement, even if they are Claude Code-specific files.
+> 3. Do not assume that Claude Code skills are automatically active in Antigravity.
+> 4. Follow all applicable project rules manually.
+> 5. Do not modify any file outside Module 2 scope.
+> 6. Do not merge the PR. Stop after opening it and reporting the results.
+> 7. Work one behavior at a time and show the RED test result before making the GREEN implementation.
+
+**Response:** Read and acknowledged the authoritative working agreement, ADRs, and skills before starting Module 2.
+**My action:** Accepted.
+
+### P2 — Module 2 brief
+> Module 2: Booking Creation Rules (Slice 2, domain only). Follow CLAUDE.md, primary_rules.md, both project skills and docs/adr/002, 005. Work only on this module.
+
+(The full brief — pre-checks, domain-only scope, exact design for `errors.ts`, `booking.ts`, `event.ts`, `builders.ts`, the 9 behaviors, and TDD/PR rules — is preserved unedited in `prompts/`.)
+
+**Response:** Verified `main` has PR #2 merged, created `feature/booking-creation-rules`, confirmed `typecheck` and `test:unit` (24/24) pass, and drove all 9 behaviors test-first. Added `InvalidTicketCount` and `InsufficientSeats` to `errors.ts`, `Booking` (`BookingStatus`, `Booking.create`) in `booking.ts`, `Event.createBooking` in `event.ts`, and `buildSavedEvent` in `builders.ts`, plus a `refactor:` commit extracting `assertCanBook` to keep `createBooking` concise. Four tests (price snapshot, exact seats boundary, sold-out event, and in-memory immutability) passed immediately at RED as expected and were committed as `test:` without faking failures. Final checks: `typecheck` pass, `test:unit` 36/36 pass, `test:coverage` 39/39 pass with 100% coverage in `src/domain`.
+**My action:** Pending PR review.
+
