@@ -69,4 +69,18 @@ describe('EventService.updateEvent', () => {
       ),
     ).rejects.toThrow(DuplicateEventCode)
   })
+
+  it('allows keeping the event own code', async () => {
+    const { eventService } = createEventService()
+    const created = await eventService.createEvent(
+      buildEventDetails({ code: 'CONC-2027-01', name: 'Original' }),
+    )
+
+    const updated = await eventService.updateEvent(
+      created.id!,
+      buildEventDetails({ code: 'CONC-2027-01', name: 'Renamed' }),
+    )
+
+    expect(updated.name).toBe('Renamed')
+  })
 })
