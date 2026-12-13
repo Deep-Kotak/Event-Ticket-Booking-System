@@ -4,7 +4,10 @@ import type {
   BookingWithEvent,
 } from '../../application/booking-repository.js'
 import type { Booking } from '../../domain/booking.js'
-import { InsufficientSeats } from '../../domain/errors.js'
+import {
+  BookingAlreadyCancelled,
+  InsufficientSeats,
+} from '../../domain/errors.js'
 import { toBooking, toBookingData } from './mappers.js'
 
 export class PrismaBookingRepository implements BookingRepository {
@@ -16,6 +19,27 @@ export class PrismaBookingRepository implements BookingRepository {
       select: { id: true },
     })
     return row !== null
+  }
+
+  async findById(id: number): Promise<Booking | null> {
+    const row = await this.prisma.booking.findUnique({ where: { id } })
+    return row ? toBooking(row) : null
+  }
+
+  async findForUser(userId: number): Promise<BookingWithEvent[]> {
+    const rows = await this.prisma.booking.findMany({
+      where: { userId },
+      include: {
+        event: {
+          select: { id: true, code: true, name: true, startsAt: true },
+        },
+      },
+      orderBy: [{ bookedAt: 'desc' }, { id: 'desc' }],
+    })
+    return rows.map((row) => ({
+      booking: toBooking(row),
+      event: row.event,
+    }))
   }
 
   async createWithSeatReservation(booking: Booking): Promise<Booking> {
@@ -39,15 +63,24 @@ export class PrismaBookingRepository implements BookingRepository {
     })
   }
 
-  async findById(): Promise<Booking | null> {
-    throw new Error('Not implemented')
-  }
-
-  async findForUser(): Promise<BookingWithEvent[]> {
-    throw new Error('Not implemented')
-  }
-
-  async cancelAndReleaseSeats(): Promise<Booking> {
-    throw new Error('Not implemented')
+  async cancelAndReleaseSeats(booking: Booking): Promise<Booking> {
+    return this.prisma.$transaction(async (tx) => {
+      // Conditional status update ensures two concurrent cancellations cannot
+      // both pass and restore the event's seats twice.
+      const updated = await tx.booking.updateMany({
+        where: { id: booking.id!, status: 'CONFIRMED' },
+        data: { status: 'CANCELLED' },
+      })
+      if (updated.count === 0) {
+        throw new BookingAlreadyCancelled(
+          `Booking ${booking.id} is already cancelled`,
+        )
+      }
+      await tx.event.update({
+        where: { id: booking.eventId },
+        data: { seatsAvailable: { increment: booking.tickets } },
+      })
+      return booking
+    })
   }
 }
