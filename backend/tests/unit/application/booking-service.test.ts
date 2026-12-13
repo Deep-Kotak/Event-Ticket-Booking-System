@@ -90,4 +90,18 @@ describe('BookingService.cancelBooking', () => {
       BookingNotFound,
     )
   })
+
+  it('returns the cancelled booking and restores the event seats', async () => {
+    const { bookingService, eventRepository } = createBookingService()
+    const event = await eventRepository.create(
+      Event.create(buildEventDetails({ seatsAvailable: 10 }), FIXED_NOW),
+    )
+    const booking = await bookingService.bookTickets(7, event.id!, 4)
+
+    const cancelled = await bookingService.cancelBooking(7, booking.id!)
+
+    expect(cancelled.status).toBe('CANCELLED')
+    const updatedEvent = await eventRepository.findById(event.id!)
+    expect(updatedEvent?.seatsAvailable).toBe(10)
+  })
 })
