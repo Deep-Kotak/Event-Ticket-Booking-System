@@ -112,6 +112,17 @@ export class Event {
   }
 
   createBooking(userId: number, tickets: number, now: Date): Booking {
+    const eventId = this.assertCanBook(tickets, now)
+    return Booking.create({
+      userId,
+      eventId,
+      tickets,
+      ticketPricePaise: this.ticketPricePaise,
+      bookedAt: now,
+    })
+  }
+
+  private assertCanBook(tickets: number, now: Date): number {
     if (this.id === null) {
       throw new Error('Cannot book an event that has not been saved')
     }
@@ -130,13 +141,7 @@ export class Event {
         'Cannot book an event that has already started',
       )
     }
-    return Booking.create({
-      userId,
-      eventId: this.id,
-      tickets,
-      ticketPricePaise: this.ticketPricePaise,
-      bookedAt: now,
-    })
+    return this.id
   }
 
   // Validates and normalizes event details, returning a copy with the code
