@@ -4,6 +4,7 @@ import {
   istDayEndUtcIso,
   istDayStartUtcIso,
   istInputToUtcIso,
+  utcIsoToIstInput,
 } from './date-time'
 
 describe('date-time', () => {
@@ -44,4 +45,12 @@ describe('date-time', () => {
       expect(end).toBe(expectedEnd)
     },
   )
+
+  it('converts a UTC ISO timestamp to an IST datetime-local input value', () => {
+    const utcIso = '2027-01-20T13:30:00.000Z'
+
+    const istInput = utcIsoToIstInput(utcIso)
+
+    expect(istInput).toBe('2027-01-20T19:00')
+  })
 })
