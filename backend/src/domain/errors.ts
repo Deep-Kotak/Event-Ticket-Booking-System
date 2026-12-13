@@ -46,3 +46,9 @@ export class NotBookingOwner extends DomainError {
     super('NOT_BOOKING_OWNER', message)
   }
 }
+
+export class BookingAlreadyCancelled extends DomainError {
+  constructor(message: string) {
+    super('BOOKING_ALREADY_CANCELLED', message)
+  }
+}

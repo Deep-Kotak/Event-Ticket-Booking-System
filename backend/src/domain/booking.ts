@@ -1,4 +1,4 @@
-import { NotBookingOwner } from './errors.js'
+import { BookingAlreadyCancelled, NotBookingOwner } from './errors.js'
 
 export type BookingStatus = 'CONFIRMED' | 'CANCELLED'
 
@@ -60,6 +60,11 @@ export class Booking {
     if (requestingUserId !== this.userId) {
       throw new NotBookingOwner(
         `User ${requestingUserId} cannot cancel booking ${this.id} owned by user ${this.userId}`,
+      )
+    }
+    if (this.status === 'CANCELLED') {
+      throw new BookingAlreadyCancelled(
+        `Booking ${this.id} is already cancelled`,
       )
     }
     return new Booking(
