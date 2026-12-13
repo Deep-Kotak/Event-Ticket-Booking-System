@@ -113,7 +113,7 @@ Do not add NestJS, Redux, TanStack Query, Docker, ESLint, Prettier, helmet, cors
 - Work only on `feature/<name>` or `fix/<name>` branches created from the latest `main`. Never commit or push to `main`.
 - Keep commits small and single-purpose: one commit per document or meaningful document update, one commit per dependency change (`package.json` and lockfile together), separate commits for configuration changes where practical, and separate Red (`test:`), Green (`feat:` or `fix:`) and Refactor (`refactor:`) commits for features. Never combine unrelated changes.
 - Use Conventional Commit messages (`test:`, `feat:`, `fix:`, `refactor:`, `chore:`, `docs:`).
-- End every AI-assisted commit with two blank lines and `Co-authored-by: Claude <AI@users.noreply.github.com>`.
+- End every AI-assisted commit with two blank lines and `Co-authored-by: Claude <AI@users.noreply.github.com>` (when created by Claude Code) or `Assisted-by: Google Antigravity` (when created by Google Antigravity). Hand-written commits must not receive an AI attribution trailer; keep the Git author identity unchanged.
 - Push the branch and open a PR into `main` listing the tests run and their results.
 - Merge only after explicit user approval, using a merge commit (never squash). After merging, update local `main` before creating the next branch.
 - Never edit, summarise or reformat files in `prompts/`. They hold raw AI chat exports and must stay unedited.

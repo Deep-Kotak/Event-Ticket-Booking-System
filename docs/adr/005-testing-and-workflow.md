@@ -216,11 +216,10 @@ The repository was created on GitHub with an initial README commit, so `main` ne
 | Features | Separate Red (`test:`), Green (`feat:` or `fix:`) and Refactor (`refactor:`) commits |
 | Always | Never combine unrelated changes. Conventional Commit messages |
 
-Every AI-assisted commit has a short body saying how AI helped, two blank lines, then exactly:
+Every AI-assisted commit has a short body saying how AI helped, two blank lines, then the matching attribution trailer (hand-written commits get no AI trailer; keep the Git author identity unchanged):
 
-```
-Co-authored-by: Claude <AI@users.noreply.github.com>
-```
+- Claude Code: `Co-authored-by: Claude <AI@users.noreply.github.com>`
+- Google Antigravity: `Assisted-by: Google Antigravity`
 
 ### Branch plan
 
