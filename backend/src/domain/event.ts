@@ -1,6 +1,7 @@
 import { Booking } from './booking.js'
 import {
   EventAlreadyStarted,
+  InsufficientSeats,
   InvalidEventDetails,
   InvalidSeatCount,
   InvalidTicketCount,
@@ -114,6 +115,11 @@ export class Event {
     if (!Number.isInteger(tickets) || tickets < 1) {
       throw new InvalidTicketCount(
         'Ticket count must be a whole number of at least 1',
+      )
+    }
+    if (tickets > this.seatsAvailable) {
+      throw new InsufficientSeats(
+        `Only ${this.seatsAvailable} seats left for event ${this.code}`,
       )
     }
     return Booking.create({
