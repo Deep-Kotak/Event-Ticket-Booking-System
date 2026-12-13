@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Booking } from '../../../src/domain/booking.js'
+import { NotBookingOwner } from '../../../src/domain/errors.js'
 import { FIXED_NOW, buildSavedBooking } from '../../support/builders.js'
 
 describe('Booking.fromPersistence', () => {
@@ -43,5 +44,13 @@ describe('Booking.cancel', () => {
     expect(cancelled.bookedAt).toBe(booking.bookedAt)
     expect(cancelled.status).toBe('CANCELLED')
     expect(booking.status).toBe('CONFIRMED')
+  })
+
+  it('rejects a requester who is not the owner', () => {
+    const booking = buildSavedBooking({ userId: 10 })
+
+    expect(() => booking.cancel(99, eventStartsAt, FIXED_NOW)).toThrow(
+      NotBookingOwner,
+    )
   })
 })
