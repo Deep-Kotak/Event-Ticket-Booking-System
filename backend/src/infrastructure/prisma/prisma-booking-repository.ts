@@ -1,5 +1,8 @@
 import type { PrismaClient } from '../../../generated/prisma/client.js'
 import type { BookingRepository } from '../../application/booking-repository.js'
+import type { Booking } from '../../domain/booking.js'
+import { InsufficientSeats } from '../../domain/errors.js'
+import { toBooking, toBookingData } from './mappers.js'
 
 export class PrismaBookingRepository implements BookingRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -10,5 +13,26 @@ export class PrismaBookingRepository implements BookingRepository {
       select: { id: true },
     })
     return row !== null
+  }
+
+  async createWithSeatReservation(booking: Booking): Promise<Booking> {
+    return this.prisma.$transaction(async (tx) => {
+      // Conditional update ensures two concurrent requests cannot both pass
+      // the seatsAvailable check and oversell the event.
+      const updated = await tx.event.updateMany({
+        where: {
+          id: booking.eventId,
+          seatsAvailable: { gte: booking.tickets },
+        },
+        data: {
+          seatsAvailable: { decrement: booking.tickets },
+        },
+      })
+      if (updated.count === 0) {
+        throw new InsufficientSeats('Not enough seats available')
+      }
+      const row = await tx.booking.create({ data: toBookingData(booking) })
+      return toBooking(row)
+    })
   }
 }
