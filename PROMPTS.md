@@ -153,4 +153,17 @@ used by both create and update (all tests still green).
 **Response:** Verified `main` has PR #3 and PR #4 merged, created `feature/booking-cancellation-rules`, confirmed `typecheck` and `test:unit` (36/36) pass, and drove all 5 behaviors test-first with genuine RED failures for every behavior. Added `NotBookingOwner` and `BookingAlreadyCancelled` to `errors.ts`, `Booking.fromPersistence` and `Booking.cancel` in `booking.ts`, `buildSavedBooking` in `builders.ts`, and `booking.test.ts` (6 tests), plus one `refactor:` commit extracting `assertCanCancel`. Final checks: `typecheck` pass, `test:unit` 42/42 pass (2 files), `test:coverage` 45/45 pass (3 files) with 100% coverage in `src/domain`.
 **My action:** Pending PR review.
 
+---
+
+## Module 4: Auth
+
+### P1 — Module 4 brief
+> Module 4: Auth (Slice 4: service, repository, infrastructure, API). Follow CLAUDE.md, primary_rules.md, both project skills and docs/adr/002, 003, 004, 005. Work only on this module. Windows: all npm scripts must work on Windows.
+
+(The full brief — pre-checks, single-dependency commits, build config, application/infrastructure/HTTP design, all 18 behaviors, and verification steps — is preserved unedited in `prompts/`.)
+
+**Response:** Verified `main` has PR #5 merged and `.env`/`.env.test` have 64-char `JWT_SECRET`s, installed each dependency in its own commit, added `tsconfig.build.json` and `build`/`start`/`dev` scripts, and built `AuthService`, `UserRepository` contract + `InMemoryUserRepository` + `PrismaUserRepository` (matching Prisma 7 `@prisma/adapter-pg` P2002 `constraint.index`), `BcryptPasswordHasher`, `JwtTokenService`, `config.ts`, `container.ts`, `app.ts`, `server.ts`, auth routes/controller/schemas, and `errorHandler` test-first. Updated `CLAUDE.md` with the new run commands and verified `POST /api/auth/register` and `/login` against a live server. Final checks: `typecheck` pass, `build` pass, `test:unit` 53/53 pass (4 files), `test:db` 18/18 pass (5 files), `test:coverage` 71/71 pass (94.59% lines, 85.86% branches).
+**My action:** Pending PR review.
+
+
 
