@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { Booking } from '../../../src/domain/booking.js'
-import { NotBookingOwner } from '../../../src/domain/errors.js'
+import {
+  BookingAlreadyCancelled,
+  NotBookingOwner,
+} from '../../../src/domain/errors.js'
 import { FIXED_NOW, buildSavedBooking } from '../../support/builders.js'
 
 describe('Booking.fromPersistence', () => {
@@ -51,6 +54,14 @@ describe('Booking.cancel', () => {
 
     expect(() => booking.cancel(99, eventStartsAt, FIXED_NOW)).toThrow(
       NotBookingOwner,
+    )
+  })
+
+  it('rejects cancelling an already cancelled booking', () => {
+    const booking = buildSavedBooking({ status: 'CANCELLED' })
+
+    expect(() => booking.cancel(10, eventStartsAt, FIXED_NOW)).toThrow(
+      BookingAlreadyCancelled,
     )
   })
 })
