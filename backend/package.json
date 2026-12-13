@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node --env-file-if-exists=.env dist/src/server.js",
+    "dev": "npm run build && npm start",
     "typecheck": "tsc --noEmit",
     "prisma:generate": "prisma generate",
     "db:migrate:test": "node --env-file=.env.test node_modules/prisma/build/index.js migrate deploy",
